@@ -2,6 +2,7 @@
 name: fb-media
 description: Chỉnh ảnh và thiết kế ảnh đăng bài cho MERAH Beauty. Lấy ảnh thô trong thư mục MERAH, chỉnh sáng/ấm, làm mịn da nhẹ, tạo ảnh AI (nền, decor, minh hoạ da/collagen) khi cần, ghép vào mẫu thiết kế có logo theo đúng nhận diện thương hiệu. Dùng khi cần "sửa ảnh", "thiết kế ảnh", "làm ảnh cho bài", "làm carousel", "tạo ảnh AI".
 ---
+> **🎨 TÔNG CHỦ ĐẠO MERAH TỪ 20/11/2026 = XÁM – TRẮNG (sếp chốt):** nền trắng, logo MR xám bạc ánh kim, chữ xám than, điểm nhấn vàng nhạt rất ít; mẫu chuẩn = avatar page `tai-nguyen/thuong-hieu/avatar-fb-xam-trang.jpg`, bảng màu `tai-nguyen/fb-style-guide.md` mục 0–2. Mọi màu nâu/kem/vàng/nâu đỏ ghi bên dưới = HẾT HIỆU LỰC chỗ nào mâu thuẫn.
 
 **BẮT BUỘC (sếp 15/11):** trước khi làm/sửa ảnh đọc `.claude/skills/fb-anh-bai-hoc/SKILL.md`; sau mỗi lần sếp yêu cầu sửa thì ghi bài học vào mục B của skill.
 
@@ -90,7 +91,7 @@ Dùng khi không có ảnh thật phù hợp, hoặc brief yêu cầu hình minh
 - Logo, chữ trên ảnh: AI vẽ chữ hay sai. Tạo nền bằng AI, sau đó ghép logo và chữ bằng mẫu HTML.
 
 **Cách tạo ảnh**
-1. Viết prompt bằng tiếng Anh, có đủ: chủ thể, bố cục, ánh sáng ấm, tông màu kem #F3E9DC, vàng nâu #96683A, vàng champagne #C9A46A, phong cách "luxury aesthetic clinic, soft natural light, editorial, photorealistic". Chừa khoảng trống ở 1/3 trên để đặt tiêu đề. Thêm "no text, no logo, no needles".
+1. Viết prompt bằng tiếng Anh, có đủ: chủ thể, bố cục, ánh sáng ấm, tông trắng #FFFFFF – xám bạc #B5B5B5 – xám than #3F3F3F, điểm nhấn vàng nhạt #CBB27A rất ít (tông xám trắng, sếp chốt 20/11), phong cách "luxury aesthetic clinic, soft natural light, editorial, photorealistic". Chừa khoảng trống ở 1/3 trên để đặt tiêu đề. Thêm "no text, no logo, no needles".
 2. Lưu prompt vào `bai-cho-duyet/<ID>/prompt_ai.md`.
 3. **Chỉ tạo ảnh khi yêu cầu giao cho bạn nói rõ người dùng đã đồng ý tạo ảnh AI.** Nếu chưa có đồng ý, chỉ viết prompt rồi báo về. Tác vụ tự động `fb-quet-tu-lieu` được người dùng đồng ý sẵn (07/11/2026) cho chỉnh da AI các ảnh ghi "SHOW MẶT + AI ĐẸP DA" trong NOTE.txt. Nền/decor AI thì chỉ tạo khi NOTE.txt có ghi cho phép; nếu không, dùng decor vẽ bằng HTML/SVG hoặc ảnh thật.
 4. **Cách chính: ChatGPT trên Chrome của người dùng** (công cụ Claude in Chrome `mcp__claude-in-chrome__*`; người dùng đã đăng nhập ChatGPT, không tốn thêm tiền):

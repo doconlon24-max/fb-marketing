@@ -1,5 +1,7 @@
 # Tác vụ ĐÁM MÂY: NHÂN VIÊN TRỰC – mỗi giờ (sếp chốt 10/11/2026)
 
+> ⛔ **23/11/2026 – KHÔNG ĐĂNG QUA API NỮA** (app MERAH bị Meta xoá, bài đăng qua app bị gỡ). Mọi chỗ `fb_api.py` / `dang_tu_dong.py` / `FB_USER_TOKEN` trong file này ĐÃ BỎ: bài Đã duyệt chưa có ID post → ghi cột K `CHỜ ĐĂNG CHROME`, tác vụ máy **MERAH – Đăng bài Chrome** (`tac-vu/dang-bai-chrome.md`) đăng/hẹn giờ trên Business Suite + Tin 24h + seeding. Quá giờ >2 tiếng chưa có ID → báo Sếp trên app (HOI-SEP).
+
 Mục tiêu: Sếp duyệt / trả lời trong app QUẢN TRỊ MERAH xong thì các phòng làm NGAY (chậm nhất ~1 tiếng), máy tắt vẫn chạy.
 Chạy mỗi giờ, TRỪ giờ có lượt quét chính (9h, 13h, 17h, 21h VN). Báo cáo tiếng Việt. Đọc `tai-nguyen/app-fb-studio.md` và `tac-vu/quet-tu-lieu-dam-may.md`.
 

@@ -296,6 +296,25 @@ SEED_CAU = [
 SEED_ROOT_ID = "{{ID_DRIVE}}"  # Drive MERAH/ẢNH SEEDING QUẢNG CÁO
 SEED_THU_MUC = "MAXFILL COLLAGEN (filler-botox)"
 SEED_DICH_VU_KHAC = ("stemcell", "cryo", "giảm cân", "weight loss", "body sculpt")
+# Ảnh seeding chia theo giới tính (sếp chốt 20/11): bài khách NAM chỉ dùng NAM/ + CHUNG/, bài khách NỮ chỉ NỮ/ + CHUNG/
+SEED_GIOI = {"nam": "NAM", "nu": "NỮ"}
+SEED_CHUNG = "CHUNG (nam + nữ)"
+_NAM_RE = re.compile(r"khách:\s*nam|nam 25-64|lô nam|khách nam|\b(men|man|male|gentlemen|guys|sir|his|him|husband)\b", re.I)
+_NU_RE = re.compile(r"khách:\s*nữ|nữ 30-64|khách nữ|\b(women|woman|ladies|lady|girls?|she|her|mom|wife|queen)\b", re.I)
+
+
+def gioi_tinh_seed(k, m, g):
+    """'nam' / 'nu' / None (chưa rõ → Claude xem video, KHÔNG đoán). Ưu tiên dấu `Khách: Nam/Nữ` ở cột K."""
+    mk = re.search(r"khách:\s*(nam|nữ)", k or "", re.I)
+    if mk:
+        return "nam" if mk.group(1).lower() == "nam" else "nu"
+    txt = " ".join([k or "", m or "", g or ""])
+    nam, nu = bool(_NAM_RE.search(txt)), bool(_NU_RE.search(txt))
+    if nam and not nu:
+        return "nam"
+    if nu and not nam:
+        return "nu"
+    return None
 
 
 def viec_seed(rows):
@@ -330,6 +349,9 @@ def dang_seed_cu(k):
 
 def lam_seed(i, may):
     import random, requests
+    import fb_gioi_han as GH
+    if not GH.che_do("seeding"):
+        return  # TẠM TẮT seeding tự bình luận (23/11, sau khi app bị Meta đình chỉ)
     r = (S.get(f"{TAB_QC}!A{i}:N{i}")[0] + [""] * 14)[:14]
     A, H, I, K, L, M = r[0], r[7], r[8], r[10], r[11], r[12]
     if I != "Đã đăng page" or not L.strip() or "Seeding: đã bình luận" in K:
@@ -338,6 +360,10 @@ def lam_seed(i, may):
         return
     if any(w in (M + " " + r[6]).lower() for w in SEED_DICH_VU_KHAC):
         ghi(TAB_QC, i, f"Seeding: lỗi – bài không phải Maxfill, cần Claude chọn ảnh đúng dịch vụ ({vn()})")
+        return
+    gt = gioi_tinh_seed(K, M, r[6])
+    if not gt:
+        ghi(TAB_QC, i, f"Seeding: lỗi – chưa rõ khách nam hay nữ, Claude xem video rồi ghi 'Khách: Nam' hoặc 'Khách: Nữ' vào cột K và xoá dòng lỗi ({vn()})")
         return
     (pid, p), = F.load_pages(H.strip())
     post = f"{pid}_{L.strip().split('_')[-1]}"
@@ -357,11 +383,14 @@ def lam_seed(i, may):
         can = SEED_N - co
         if can > 0:
             src, goc_id = f"merah:{SEED_THU_MUC}", ["--drive-root-folder-id", SEED_ROOT_ID]
-            ls = F._rc("lsf", src, "--files-only", *goc_id, timeout=120)
-            anh = [x for x in (ls.stdout.splitlines() if ls and ls.returncode == 0 else [])
-                   if os.path.splitext(x)[1].lower() in (".jpg", ".jpeg", ".png", ".webp")]
-            if len(anh) < can:
-                raise RuntimeError(f"thư mục ảnh Maxfill chỉ có {len(anh)} ảnh")
+            anh = []
+            for tm in (SEED_GIOI[gt], SEED_CHUNG):  # đường dẫn tương đối "NAM/x.jpg" để copy --files-from
+                ls = F._rc("lsf", f"{src}/{tm}", "--files-only", *goc_id, timeout=120)
+                anh += [f"{tm}/{x}" for x in (ls.stdout.splitlines() if ls and ls.returncode == 0 else [])
+                        if os.path.splitext(x)[1].lower() in (".jpg", ".jpeg", ".png", ".webp")]
+            if not anh:
+                raise RuntimeError(f"chưa có ảnh Maxfill khách {SEED_GIOI[gt]} – sếp thêm ảnh vào thư mục {SEED_GIOI[gt]}")
+            can = min(can, len(anh))  # thiếu ảnh đúng giới thì dùng hết số có, KHÔNG lấy ảnh giới kia bù
             chon = random.sample(anh, can)
             cau = random.sample(SEED_CAU, len(SEED_CAU))
             os.makedirs(d, exist_ok=True)
@@ -379,7 +408,7 @@ def lam_seed(i, may):
                     raise RuntimeError(F.err_text(rp)[:150])
                 co += 1
                 time.sleep(3)
-        ghi(TAB_QC, i, f"Seeding: đã bình luận {datetime.datetime.now(PH).strftime('%d/%m %H:%M')} PH ({co} ảnh Maxfill, page {p['name']}, máy {TEN_MAY[may]})")
+        ghi(TAB_QC, i, f"Seeding: đã bình luận {datetime.datetime.now(PH).strftime('%d/%m %H:%M')} PH ({co} ảnh Maxfill khách {SEED_GIOI[gt]}, page {p['name']}, máy {TEN_MAY[may]})")
         xong = True
         log(f"seed {A}: {co} ảnh")
     except Exception as e:

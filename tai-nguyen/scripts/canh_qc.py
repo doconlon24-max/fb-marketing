@@ -10,9 +10,11 @@ tính đủ mọi việc, ghi lên app với trạng thái "Chạy thử – ch�
 Token: dùng CHUNG token app MERAH C:\\MERAH\\.bao-mat\\facebook.txt (sếp chốt 17/11: 1 token, có thêm ads_read + ads_management;
 sếp tự dán bằng C:\\MERAH\\luu_token_facebook.ps1 – xem quang-cao/HUONG-DAN-TOKEN-QC.md). Không in token. Kết quả ghi tab QC-TU-DONG (app QUẢN TRỊ MERAH hiện + nút Duyệt/Bỏ) và log máy.
 """
-import datetime, json, os, sys, time, traceback
+import datetime, json, os, re, sys, time, traceback
 
 import requests
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import fb_gioi_han  # noqa: F401  chỉ máy trực + giãn nhịp gọi API (23/11)
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -30,11 +32,11 @@ LOCK = os.path.join(MAY, "canh_qc.lock")
 TAB = "QC-TU-DONG"
 
 # ---- LUẬT (quy chuẩn 17/11) ----
-MUC_LM, MUC_TN = 500_000, 750_000          # tiền để tắt: (số đơn + 1) × mức
-KPI_TIN = 10_000                            # giá tin
+MUC_LM, MUC_TN = 600_000, 750_000          # tiền để tắt: (số đơn + 1) × mức (LM nâng 500k → 600k ngày 23/11)
+KPI_TIN = 20_000                            # giá tin (sếp nâng 10k → 20k ngày 23/11)
 TIN_0_TAT = 50_000                          # TN: tiêu ≥50k mà 0 tin
 DEPTH_MIN_TIN, DEPTH_TL = 50, 0.10          # TN: ≥50 tin mà <10% tới tin thứ 3
-GIO_TEST = 72                               # 72h đầu không đụng lô; sau 72h giá tin >10k + 0 đơn → tắt
+GIO_TEST = 72                               # 72h đầu không đụng lô; sau 72h giá tin >20k + 0 đơn → tắt
 NGAY_TANG = 7                               # đủ 7 ngày chạy (cộng dồn, bỏ ngày tắt) mới tăng
 BUOC = 0.20                                 # mỗi lần ±20%
 GIU_NGAY = 2                                # sau mỗi lần ±20% giữ 2 ngày
@@ -54,6 +56,8 @@ def now():
 
 
 def log(msg):
+    msg = re.sub(r"(access_token=)[^&\s'\")]+", r"***", str(msg))  # không bao giờ ghi token ra log (lỗi mạng in cả URL)
+    msg = re.sub(r"EA[A-Za-z0-9]{40,}", "EA***", msg)
     line = f"{now():%Y-%m-%d %H:%M:%S} {msg}"
     print(line)
     with open(LOG, "a", encoding="utf-8") as f:
@@ -184,13 +188,12 @@ def luat_tat(s):
     moi = s["f7"] > MOI_TAN_SUAT and s["moi_xau"]
     if moi and s["chi_sau_don"] >= s["base"]:
         return f"Video mỏi: tần suất 7 ngày {s['f7']:.1f} + giá tin/CTR xấu đi + chi {s['chi_sau_don']:,.0f}đ kể từ đơn gần nhất chưa ra đơn mới"
-    if not s["lm"]:
+    if not s["lm"] and s["don"] == 0:  # video ĐÃ RA ĐƠN chỉ tắt theo mức tiền/mỏi, không tắt theo chất lượng tin (sếp 19/11)
         if s["chi"] >= TIN_0_TAT and s["tin"] == 0:
             return f"Tiêu {s['chi']:,.0f}đ mà 0 tin"
-        if s["tin"] >= DEPTH_MIN_TIN and s["depth3"] / s["tin"] < DEPTH_TL:
-            return f"{s['tin']:.0f} tin nhưng chỉ {s['depth3'] / s['tin']:.0%} nhắn tới tin thứ 3 (<10%)"
+        # Luật "tin thứ 3 <10%" ĐÃ BỎ (sếp 19/11: số Meta đếm không đáng tin, tắt nhầm video có đơn)
         if s["gio_tuoi"] >= GIO_TEST and s["don"] == 0 and s["tin"] and s["chi"] / s["tin"] > KPI_TIN:
-            return f"Đủ 72h, giá tin {s['chi'] / s['tin']:,.0f}đ >10k và chưa có đơn"
+            return f"Đủ 72h, giá tin {s['chi'] / s['tin']:,.0f}đ >20k và chưa có đơn"
     return None
 
 
@@ -198,7 +201,28 @@ def luat_tat(s):
 KQ = []  # các dòng ghi lên app
 
 
+THU_DA_BAO = os.path.join(MAY, "canh_qc_thu_da_bao.json")
+
+
+def da_bao_thu(oid, loai, thay_doi):
+    """Chạy thử: mỗi việc (đối tượng + loại + thay đổi) chỉ báo lên app 1 lần/ngày, tránh lặp mỗi 10 phút."""
+    k = f"{now():%Y-%m-%d}|{oid}|{loai}|{thay_doi}"
+    try:
+        d = json.load(open(THU_DA_BAO, encoding="utf-8"))
+    except Exception:
+        d = []
+    d = [x for x in d if x.startswith(f"{now():%Y-%m-%d}|")]
+    if k in d:
+        return True
+    d.append(k)
+    json.dump(d, open(THU_DA_BAO, "w", encoding="utf-8"), ensure_ascii=False)
+    return False
+
+
 def ghi(loai, cap, oid, ten, thay_doi, ly_do, trang_thai):
+    if trang_thai.startswith("Chạy thử") and da_bao_thu(oid, loai, thay_doi):
+        log(f"(đã báo hôm nay) {loai} | {cap} {oid} {ten} | {thay_doi}")
+        return
     ma = f"QCT-{now():%Y%m%d%H%M}-{oid[-6:]}-{len(KQ)}"
     KQ.append([f"{now():%d/%m %H:%M}", loai, cap, oid, ten, thay_doi, ly_do, trang_thai, ma])
     log(f"{loai} | {cap} {oid} {ten} | {thay_doi} | {ly_do} | {trang_thai}")
@@ -329,15 +353,18 @@ def buoc_tang_giam(camps, adsets, ads, tron, f7, ngay, st, bo_qua):
         ad_song = [a for a in ads.values() if a["adset_id"] == sid and a["effective_status"] == "ACTIVE"]
         sl = [so_lieu_ad(a, camps, tron, f7, ngay) for a in ad_song]
         moi_ra_don = any(x["f7"] > MOI_TAN_SUAT and x["moi_xau"] and x["chi_sau_don"] < x["base"] for x in sl)
+        so_ngay = len([r for r in rows if float(r.get("spend", 0)) > 0])
 
-        # ---- GIẢM ----
+        # ---- GIẢM (sếp chốt 19/11: chỉ giảm ngân sách nhóm khi đã chạy ĐỦ 7 NGÀY; trước đó chỉ tắt từng video theo mức tiền) ----
         ly_do = None
+        if so_ngay < NGAY_TANG:
+            continue
         if d and cpo > base:
             ly_do = f"Đoạn từ {since}: {cpo:,.0f}đ/đơn > {base:,.0f}đ"
         elif not d and c >= base:
             ly_do = f"Đoạn từ {since}: chi {c:,.0f}đ mà 0 đơn"
         elif not lm and gia_tin and gia_tin > KPI_TIN and not d:
-            ly_do = f"Giá tin {gia_tin:,.0f}đ > 10k (lô chưa có đơn trong đoạn)"
+            ly_do = f"Giá tin {gia_tin:,.0f}đ > 20k (lô chưa có đơn trong đoạn)"
         elif moi_ra_don:
             ly_do = "Video mỏi nhưng vẫn ra đơn → giảm 20%"
         if ly_do:
@@ -352,10 +379,7 @@ def buoc_tang_giam(camps, adsets, ads, tron, f7, ngay, st, bo_qua):
                 tong_ns += moi - ns
             continue
 
-        # ---- TĂNG ----
-        so_ngay = len([r for r in rows if float(r.get("spend", 0)) > 0])
-        if so_ngay < NGAY_TANG:
-            continue
+        # ---- TĂNG ---- (đã chắc chắn đủ 7 ngày ở trên)
         don_tron = sum(don(r) for r in rows)
         dat_kpi = d > 0 and cpo <= base
         if not dat_kpi:
@@ -368,7 +392,7 @@ def buoc_tang_giam(camps, adsets, ads, tron, f7, ngay, st, bo_qua):
         f_7 = max([x["f7"] for x in sl] or [0])
         thieu = []
         if not lm and (not tin3 or chi3 * len(ba) / tin3 > KPI_TIN):
-            thieu.append("giá tin 3 ngày >10k")
+            thieu.append("giá tin 3 ngày >20k")
         if chi3 < TIEU_80 * ns:
             thieu.append(f"chỉ tiêu {chi3 / ns:.0%} ngân sách (cần ≥80%)")
         if f_7 >= TAN_SUAT_TANG:
@@ -413,6 +437,29 @@ def buoc_lam_viec_da_duyet(adsets, st):
         st["adset"][sid].update(lan_doi=now().isoformat(), ns_truoc=ns, kieu="tang")
 
 
+def buoc_ap_cai_dat_cho():
+    """Việc sếp đã duyệt nhưng TK đang khoá (UNSETTLED): còn file chờ → TK ghi được thì áp ngay, báo app; TK khoá thì 6 tiếng nhắc 1 lần."""
+    import ap_cai_dat_moi as A
+    A.C.TOK = TOK  # A nạp bản canh_qc riêng (chạy dạng __main__) → dùng chung token
+    if not os.path.exists(A.CHO):
+        return
+    tk = api("GET", TK, fields="account_status,balance")
+    if str(tk.get("account_status")) != "1":
+        mk = os.path.join(MAY, "canh_qc_nhac_tk.txt")
+        if not os.path.exists(mk) or time.time() - os.path.getmtime(mk) > 6 * 3600:
+            open(mk, "w").write(str(time.time()))
+            KQ.append([f"{now():%d/%m %H:%M}", "Cảnh báo", "Tài khoản", TK, "MR 1 - HOÀNG", "TK đang khoá",
+                       f"Tài khoản chưa thanh toán (dư nợ {float(tk.get('balance', 0)):,.0f}đ) – quảng cáo dừng, chưa áp được cài đặt mới sếp đã duyệt. Thanh toán xong máy tự áp trong 10 phút.",
+                       "Chờ sếp", f"QCT-TK-{now():%Y%m%d%H%M}"])
+        return
+    if not chay_that():
+        return
+    for sid, ten, doi in A.ap(lam=True):
+        ghi("Đã sửa cài đặt", "Nhóm", sid, ten, doi, "Cài đặt chuẩn mới sếp chốt 20/11 (26-64, chỉ Facebook thủ công, 16km)", "Đã làm")
+    os.remove(A.CHO)
+    log("đã áp cài đặt chuẩn mới cho nhóm CLAUDE (trừ nhóm Lượt mua)")
+
+
 def main():
     global TOK
     cmd = (sys.argv[1:2] or ["?"])[0]
@@ -431,6 +478,7 @@ def main():
             print("ads_management:", "CÓ" if "ads_management" in quyen or not quyen else "THIẾU",
                   "| chế độ:", "CHẠY THẬT" if chay_that() else "CHẠY THỬ")
             return
+        buoc_ap_cai_dat_cho()
         st = state()
         data = doc()
         camps, adsets, ads, tron, f7, ngay = data

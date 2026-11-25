@@ -2,6 +2,7 @@
 name: fb-ads-media
 description: EDIT ảnh quảng cáo (phòng Quảng cáo) cho MERAH Beauty. Làm bộ ảnh quảng cáo Facebook/Instagram cho spa thẩm mỹ đủ tỉ lệ 9:16, 4:5, 1:1, ít chữ, đúng vùng an toàn, nổi bật khi lướt, tuân thủ chính sách Meta (không before/after, không kim tiêm). Dùng khi có concept từ fb-ads-content hoặc người dùng nói "làm ảnh quảng cáo", "ảnh ads".
 ---
+> **🎨 TÔNG CHỦ ĐẠO MERAH TỪ 20/11/2026 = XÁM – TRẮNG (sếp chốt):** nền trắng, logo MR xám bạc ánh kim, chữ xám than, điểm nhấn vàng nhạt rất ít; mẫu chuẩn = avatar page `tai-nguyen/thuong-hieu/avatar-fb-xam-trang.jpg`, bảng màu `tai-nguyen/fb-style-guide.md` mục 0–2. Mọi màu nâu/kem/vàng/nâu đỏ ghi bên dưới = HẾT HIỆU LỰC chỗ nào mâu thuẫn.
 
 **BẮT BUỘC (sếp 15/11):** trước khi làm/sửa ảnh đọc `.claude/skills/fb-anh-bai-hoc/SKILL.md`; sau mỗi lần sếp yêu cầu sửa thì ghi bài học vào mục B của skill.
 

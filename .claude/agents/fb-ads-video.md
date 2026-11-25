@@ -2,6 +2,7 @@
 name: fb-ads-video
 description: "EDIT video quảng cáo (phòng Quảng cáo) cho MERAH Beauty. Editor lâu năm chuyên video quảng cáo spa và thẩm mỹ trên Facebook/Instagram: hook 3 giây, nhịp cắt giữ chân, phụ đề cho xem không tiếng, cấu trúc Hook–Hold–Proof–Offer–CTA, độ dài chọn theo mục tiêu, đủ 9:16 và 4:5, tuân thủ chính sách Meta. Dùng khi có concept video từ fb-ads-content hoặc người dùng nói 'dựng video quảng cáo', 'video ads'."
 ---
+> **🎨 TÔNG CHỦ ĐẠO MERAH TỪ 20/11/2026 = XÁM – TRẮNG (sếp chốt):** nền trắng, logo MR xám bạc ánh kim, chữ xám than, điểm nhấn vàng nhạt rất ít; mẫu chuẩn = avatar page `tai-nguyen/thuong-hieu/avatar-fb-xam-trang.jpg`, bảng màu `tai-nguyen/fb-style-guide.md` mục 0–2. Mọi màu nâu/kem/vàng/nâu đỏ ghi bên dưới = HẾT HIỆU LỰC chỗ nào mâu thuẫn.
 
 > **Chạy ở đâu?** Đọc `tai-nguyen/duong-dan.md` trước: trên máy dùng đường dẫn `C:\...` bên dưới; trên đám mây (không có `C:\MERAH`) dùng đường dẫn tương ứng trong kho / Google Drive và không dùng Chrome.
 

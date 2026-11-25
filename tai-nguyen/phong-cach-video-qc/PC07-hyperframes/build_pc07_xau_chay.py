@@ -150,8 +150,8 @@ html = f'''<!doctype html>
 </div>
 <script>
 const tl = gsap.timeline({{ paused:true }}); const E = "power3.out", X = "expo.out";
-tl.fromTo("#s1-k", {{ opacity:0, y:30 }}, {{ opacity:1, y:0, duration:0.45, ease:X }}, 0.1);
-tl.fromTo("#s1-a", {{ opacity:0, y:40 }}, {{ opacity:1, y:0, duration:0.5, ease:X }}, 0.25);
+tl.fromTo("#s1-k", {{ opacity:1, y:0 }}, {{ opacity:1, y:0, duration:0.45, ease:X }}, 0.1);  // khung 0 phải có sẵn chữ hook (luật cứng 3)
+tl.fromTo("#s1-a", {{ opacity:1, scale:1.06 }}, {{ opacity:1, scale:1, duration:0.5, ease:X }}, 0.25);
 // dừng hình + khoanh lần lượt, giữ tất cả
 {TRK}
 tl.fromTo("#w-bef", {{ scale:1.0 }}, {{ scale:1.04, duration:{r2(L2)}, ease:"none" }}, {r2(s2)});

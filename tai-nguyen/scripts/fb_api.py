@@ -11,6 +11,8 @@ python fb_api.py story-video <page> <video>
 """
 import json, os, sys, time, datetime, hashlib, shutil, socket, subprocess
 import requests
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import fb_gioi_han  # noqa: F401  chỉ máy trực + giãn nhịp gọi API (23/11)
 try:  # rclone chạy được cả khi gọi từ lịch Windows (cấu hình trong thư mục ảo app Claude)
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     from duong_dan_may import dat_rclone

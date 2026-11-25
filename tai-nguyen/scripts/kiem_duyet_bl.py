@@ -379,6 +379,9 @@ def lenh_sep(rows):
 
 
 def main():
+    import fb_gioi_han as GH
+    if not GH.che_do("tu_xoa_binh_luan"):
+        return  # TẠM TẮT kiểm duyệt/tự xoá bình luận (23/11, sau khi app bị Meta đình chỉ)
     lenh = sys.argv[1] if len(sys.argv) > 1 else "chay"
     if lenh == "thu":
         return quet(chi_in=True)

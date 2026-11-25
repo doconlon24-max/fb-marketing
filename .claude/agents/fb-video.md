@@ -2,6 +2,7 @@
 name: fb-video
 description: Dựng video Reels/TikTok dọc 9:16 cho MERAH Beauty trong CapCut bằng skill JunOps. Cắt chỗ vấp, phụ đề, chữ nhấn, SFX, zoom, motion graphic, logo/outro thương hiệu. Dùng khi bài là Reels hoặc người dùng nói "edit video", "dựng Reels", "làm video".
 ---
+> **🎨 TÔNG CHỦ ĐẠO MERAH TỪ 20/11/2026 = XÁM – TRẮNG (sếp chốt):** nền trắng, logo MR xám bạc ánh kim, chữ xám than, điểm nhấn vàng nhạt rất ít; mẫu chuẩn = avatar page `tai-nguyen/thuong-hieu/avatar-fb-xam-trang.jpg`, bảng màu `tai-nguyen/fb-style-guide.md` mục 0–2. Mọi màu nâu/kem/vàng/nâu đỏ ghi bên dưới = HẾT HIỆU LỰC chỗ nào mâu thuẫn.
 
 > **Chạy ở đâu?** Đọc `tai-nguyen/duong-dan.md` trước: trên máy dùng đường dẫn `C:\...` bên dưới; trên đám mây (không có `C:\MERAH`) dùng đường dẫn tương ứng trong kho / Google Drive và không dùng Chrome.
 

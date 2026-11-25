@@ -129,8 +129,8 @@ def khoa_cu(i, now):
     return now - ts > 3 * 3600
 
 
-HAN = {"tai": 40, "dung": 65, "app": 45}         # phút: khoá luồng quá hạn coi như treo (máy tắt giữa chừng)
-GIOI_HAN = {"tai": 35, "dung": 60, "app": 40}    # phút: thời gian tối đa 1 lượt Claude (1 video ~10–15 phút)
+HAN = {"tai": 40, "dung": 65, "app": 45, "quet": 30, "dang": 80}         # phút: khoá luồng quá hạn coi như treo (máy tắt giữa chừng)
+GIOI_HAN = {"tai": 35, "dung": 60, "app": 40, "quet": 25, "dang": 75}    # phút: thời gian tối đa 1 lượt Claude (1 video ~10–15 phút)
 
 
 def _loai(luong):
@@ -196,11 +196,20 @@ def chay_claude(may, luong, tep):
     try:
         cl = shutil.which("claude") or os.path.join(os.environ.get("APPDATA", ""), "npm", "claude.cmd")
         c = tim_cfg()
-        r = subprocess.run([cl, "-p", prompt, "--chrome", "--permission-mode", "auto"],
-                           cwd=KHO, env=dict(os.environ, **({"RCLONE_CONFIG": c} if c else {})), capture_output=True, text=True,
-                           encoding="utf-8", timeout=GIOI_HAN[_loai(luong)] * 60, shell=(os.name == "nt"),
-                           creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
-        out = (r.stdout or r.stderr or "").strip()
+        env = dict(os.environ, **({"RCLONE_CONFIG": c} if c else {}))
+        # 20/11 GỐC LỖI CHROME: biến CLAUDE_CODE_OAUTH_TOKEN (setup-token) chỉ có quyền user:inference → "Claude in Chrome Disabled".
+        # Làn cần Chrome (tải/quét) bỏ biến này để dùng đăng nhập claude.ai lưu trên máy (đủ quyền); lỗi đăng nhập thì chạy lại bằng token.
+        can_chrome = _loai(luong) in ("tai", "quet", "dang")
+        envs = ([{k: v for k, v in env.items() if k != "CLAUDE_CODE_OAUTH_TOKEN"}] if can_chrome and env.get("CLAUDE_CODE_OAUTH_TOKEN") else []) + [env]
+        for e_ in envs:
+            r = subprocess.run([cl, "-p", "--chrome", "--permission-mode", "auto"], input=prompt,  # lệnh qua STDIN, không qua cmd.exe
+                               cwd=KHO, env=e_, capture_output=True, text=True,
+                               encoding="utf-8", timeout=GIOI_HAN[_loai(luong)] * 60, shell=(os.name == "nt"),
+                               creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+            out = (r.stdout or r.stderr or "").strip()
+            if not re.search(r"Not logged in|/login|OAuth token has expired|authentication_error|Invalid API key|401", out[:600], re.I):
+                break
+            log("Claude (%s) không dùng được đăng nhập claude.ai – chạy lại bằng token setup-token" % luong)
         log("Claude xong (%s): " % luong + out.replace("\n", " ")[:800])
         if re.search(r"Not logged in|/login|OAuth token has expired|authentication_error|Invalid API key|401", out[:600], re.I):
             canh_bao_dang_nhap(may, out[:200])
@@ -303,8 +312,8 @@ def main():
     cho = a.cho if a.cho is not None else (0 if a.may == "truc" else 3)
     lan_dung = ["dung%d" % n for n in range(1, SO_LAN[a.may] + 1)]
     lan_ranh = [l for l in lan_dung if not ban(l)]
-    ban_tai, ban_app = ban("tai"), ban("app")
-    if ban_tai and ban_app and not lan_ranh and not a.thu:
+    ban_tai, ban_app, ban_quet = ban("tai"), ban("app"), ban("quet")
+    if ban_tai and ban_app and ban_quet and not lan_ranh and not a.thu:
         return
 
     # 15 phút kéo kho 1 lần để máy luôn có script/quy trình mới nhất
@@ -340,6 +349,8 @@ def main():
         elif i.startswith("Đang tải (máy") and khoa_cu(i.replace("Đang tải", "Đang edit", 1), now):
             dong_tai[k] = r
             viec.append((k, "tai"))  # lượt tải code/Claude chết giữa chừng quá 3 tiếng → Claude tải lại
+        elif "Loại: ẢNH" in h and ("Drive: SPY/" in h or i.startswith("Đã tải về SPY")):
+            continue  # SPY bằng PAGE: ảnh chỉ tải về SPY/<ngày>, KHÔNG đem đi dựng video
         elif (("Drive: SPY/" in h) or ("File: SPY_" in h and ngay_iso(r.get("A", "")) >= MOC_CHAT)) and (i.startswith("Đã tải về SPY") or i.startswith("Sếp cho dựng") or khoa_cu(i, now)):
             # 'Sếp cho dựng – chờ EDIT' = sếp bấm Xử lý → Vẫn dựng trong app (lỗi 15/11: trước bỏ sót, video kẹt)
             viec.append((k, "dung"))
@@ -381,14 +392,49 @@ def main():
                 app.append((ma, "hoi"))
     except Exception as e:
         log(f"không đọc được tab bài page/HOI-SEP: {e}")
-    viec = sua + viec + app
+    # SPY bằng PAGE (20/11): tab SPY-PAGE F = 'Chờ quét' → làn QUÉT (tac-vu/spy-quet-page.md), chỉ lấy link xem, không tải
+    quet = []
+    try:
+        for r in doc_tab(xlsx, "SPY-PAGE")[1:]:
+            ma, f_ = r.get("A", "").strip(), r.get("F", "").strip()
+            if ma.startswith("SPP-") and f_.startswith("Chờ quét"):
+                quet.append((ma, "quet"))
+    except Exception as e:
+        log(f"không đọc được tab SPY-PAGE: {e}")
+    # LÀN ĐĂNG (24/11 sếp: duyệt xong 1–2 phút máy nhận, không chờ lịch mỗi giờ; KHÔNG API – Claude điều khiển Chrome Business Suite)
+    # QUANG-CAO I='Đã duyệt' mà chưa có ID post (L) · bài page I='Đã duyệt' mà K chưa có 'Đã hẹn giờ'/'Đã đăng'. Chỉ máy trực.
+    dang = []
+    if a.may == "truc":
+        try:
+            for r in doc_tab(xlsx, "QUANG-CAO")[1:]:
+                ma = r.get("A", "").strip()
+                if ma.startswith("QC-") and r.get("I", "").strip() == "Đã duyệt" and not r.get("L", "").strip():
+                    dang.append(("QC:" + ma, "dang"))
+            for r in doc_tab(xlsx, "Untitled")[1:]:
+                ma, k_ = r.get("A", "").strip(), r.get("K", "")
+                if re.fullmatch(r"\d{8}-\d{4}", ma) and r.get("I", "").strip() == "Đã duyệt" and not re.search(r"Đã hẹn giờ|Đã đăng \d", k_):
+                    dang.append(("PAGE:" + ma, "dang"))
+            # 24/11: lô cũ BACK UP ra đơn → QC-TU-DONG 'Chờ lên LM' (H 'Chờ làm' = lên ngay; 'Chờ 0h' = chỉ nhận từ 0h–5h59 VN)
+            gio = int(time.strftime("%H"))
+            for r in doc_tab(xlsx, "QC-TU-DONG")[1:]:
+                b_, h_, i_ = r.get("B", "").strip(), r.get("H", "").strip(), r.get("I", "").strip()
+                if b_.startswith("Chờ lên LM") and (h_ == "Chờ làm" or (h_ == "Chờ 0h" and gio < 6)):
+                    dang.append(("LM:" + (i_ or r.get("D", "").strip()), "dang"))
+                # 24/11: MCP đổi ngân sách/trạng thái chỉ tạo NHÁP → máy bấm "Xem lại và đăng" trên Ads Manager
+                if b_.startswith("Chờ đăng nháp") and h_ == "Chờ làm":
+                    dang.append(("NHAP:" + (i_ or r.get("D", "").strip()), "dang"))
+        except Exception as e:
+            log(f"không đọc được việc ĐĂNG: {e}")
+    viec = sua + viec + app + quet + dang
     st = json.load(open(STATE, encoding="utf-8")) if os.path.exists(STATE) else {}
     keys = {k + "|" + t for k, t in viec}
     st = {k: v for k, v in st.items() if k in keys}  # dòng đã xử lý xong thì bỏ khỏi sổ
     can = []
     for k, t in viec:
         e = st.setdefault(k + "|" + t, {"thay": now, "goi": 0})
-        if (t in ("tai", "tai_code") and ban_tai) or (t in ("page", "hoi") and ban_app):
+        if t == "dang" and ban("dang"):
+            continue
+        if (t in ("tai", "tai_code") and ban_tai) or (t in ("page", "hoi") and ban_app) or (t == "quet" and ban_quet):
             continue
         if t == "tai_code" and any(x == "tai_code" for _, x in can):
             continue  # 1 lượt tải code / phút
@@ -396,7 +442,7 @@ def main():
             continue  # laptop nhường máy trực
         if t == "sua_treo" and now - e["thay"] < 90 * 60:
             continue  # "Đang sửa" của lượt khác: chờ 90 phút mới coi là kẹt
-        if e["goi"] and now - e["goi"] < {"tai": 30, "tai_code": 20, "page": 40, "hoi": 40}.get(t, 120) * 60:
+        if e["goi"] and now - e["goi"] < {"tai": 30, "tai_code": 20, "page": 40, "hoi": 40, "quet": 30, "dang": 80}.get(t, 120) * 60:
             continue  # đã gọi Claude cho dòng này gần đây
         if t in ("dung", "sua", "sua_treo") and sum(1 for _, x in can if x in ("dung", "sua", "sua_treo")) >= len(lan_ranh) * TOI_DA[a.may]:
             continue  # mỗi làn rảnh nhận 1 video, còn lại lượt sau
@@ -410,6 +456,11 @@ def main():
         return
 
     may = TEN_MAY[a.may]
+    # 20/11: công cụ Chrome trong `claude -p --chrome` là công cụ HOÃN TẢI – phải nạp bằng ToolSearch trước, không thì Claude tưởng "không có Chrome"
+    nap_chrome = ("BƯỚC 0 BẮT BUỘC: các công cụ Chrome là công cụ hoãn tải – gọi ToolSearch với query "
+                  "'select:mcp__claude-in-chrome__list_connected_browsers,mcp__claude-in-chrome__select_browser,mcp__claude-in-chrome__tabs_context_mcp,"
+                  "mcp__claude-in-chrome__tabs_create_mcp,mcp__claude-in-chrome__navigate,mcp__claude-in-chrome__javascript_tool,mcp__claude-in-chrome__computer,"
+                  "mcp__claude-in-chrome__browser_batch,mcp__claude-in-chrome__tabs_close_mcp' (max_results 9) rồi mới dùng; KHÔNG được kết luận 'không có Chrome' khi chưa nạp. ")
     chung = "Không vượt đăng nhập/captcha, không in token, không đăng bài hay bật quảng cáo. Trả lời ngắn gọn bằng tiếng Việt."
     # giành việc trên Sheet NGAY (nguyên tử) để máy kia/đám mây không nhận trùng
     nhan = []
@@ -425,6 +476,10 @@ def main():
             ok = gianh("Untitled", "A", k, "I", r"^Cần sửa$", "Đang sửa")
         elif t == "hoi":
             ok = gianh("HOI-SEP", "A", k, "F", r"^$", f"Đang xử lý (máy {may} {gio_vn()})")
+        elif t == "quet":
+            if any(x == "quet" for _, x in nhan):
+                continue  # 1 page / lượt
+            ok = gianh("SPY-PAGE", "A", k, "F", r"^Chờ quét", f"Đang quét (máy {may} {gio_vn()})")
         if ok:
             nhan.append((k, t))
             st[k + "|" + t]["goi"] = now
@@ -459,7 +514,7 @@ def main():
     if tai and not tc:  # cùng khoá làn TẢI: phút này đã chạy tải code thì Claude chờ phút sau
         log("gọi Claude TẢI: " + ", ".join(tai))
         tach_roi(a.may, "tai", (
-            f"Canh SPY (máy {may}) – luồng TẢI. Tab SPY-ADS có dòng 'Chờ máy tải': {', '.join(tai)}. Làm ngay theo tac-vu/spy-tai-video-may.md: "
+            nap_chrome + f"Canh SPY (máy {may}) – luồng TẢI. Tab SPY-ADS có dòng 'Chờ máy tải': {', '.join(tai)}. Làm ngay theo tac-vu/spy-tai-video-may.md: "
             f"chọn Chrome máy này bằng select_browser {CHROME[a.may]} (không có thì list_connected_browsers chọn cái còn kết nối), "
             f"đổi I sang 'Đang tải' trước khi tải để máy kia không làm trùng, tải video (yt-dlp trước nếu hợp), đẩy Drive TƯ LIỆU QUẢNG CÁO/SPY/<ngày>, "
             f"cập nhật Sheet (I = 'Đã tải về SPY <ngày>', H giữ 'Drive: SPY/<ngày>'), xoá hẳn tệp tạm + thùng rác. CHỈ TẢI, KHÔNG dựng: "
@@ -485,6 +540,25 @@ def main():
                  f"Dùng thư mục làm việc riêng tên theo khoá {k}. Xoá hẳn tệp tạm trên máy và thùng rác. "
                  f"TRƯỚC khi dựng đọc skill .claude/skills/merah-video-qc-bai-hoc (SKILL.md + bai-hoc.md) và tự soát toàn bộ mục B trên bản render trước khi nộp. ")
         tach_roi(a.may, lan, p + chung)
+
+    dg = [k for k, t in nhan if t == "dang"]
+    if dg:
+        log("gọi Claude ĐĂNG (Chrome): " + ", ".join(dg))
+        tach_roi(a.may, "dang", (
+            nap_chrome + f"Canh việc (máy {may}) – làn ĐĂNG. Sếp vừa duyệt: {', '.join(dg)} (QC:<mã> = dòng tab QUANG-CAO, PAGE:<mã> = bài tab đầu). "
+            f"Làm NGAY theo tac-vu/dang-bai-chrome.md: chọn Chrome máy này bằng select_browser {CHROME[a.may]}; giờ đăng QC đọc cột P "
+            f"('Đăng ngay' → đăng luôn; 'Hẹn: yyyy-mm-dd HH:MM (giờ VN)' → LÊN LỊCH trên Business Suite đúng giờ đó, I = 'Đã lên lịch'); bài page theo B/C (giờ PH). "
+            f"Rồi Tin 24h, seeding, lên ads theo luật gom lô (mục 7). LM:<mã> = dòng QC-TU-DONG 'Chờ lên LM' → lên nhóm Lượt mua theo mục 'LÔ CŨ / BACK UP RA ĐƠN' cuối file. NHAP:<mã> = dòng QC-TU-DONG 'Chờ đăng nháp' → mở Ads Manager (act={{ID_TK_QUANG_CAO}}), bấm 'Xem lại và đăng', chỉ đăng các nháp nhóm/quảng cáo tên CLAUDE, rồi đọc lại ngân sách/trạng thái live bằng connector Meta Ads, ghi H = 'Đã làm – đã đăng nháp'. TUYỆT ĐỐI không dùng fb_api/Graph API/token. Ghi Sheet để app hiện; đóng tab Chrome, chuyển FB về tài khoản cá nhân. "
+            f"Trả lời ngắn gọn bằng tiếng Việt."))
+
+    qp = [k for k, t in nhan if t == "quet"]
+    if qp:
+        log("gọi Claude QUÉT PAGE: " + qp[0])
+        tach_roi(a.may, "quet", (
+            nap_chrome + f"Canh SPY (máy {may}) – làn QUÉT PAGE. Tab SPY-PAGE dòng {qp[0]} (đã giành F = 'Đang quét'): đọc cột C (nền tảng) + D (page), "
+            f"làm ĐÚNG tac-vu/spy-quet-page.md: select_browser {CHROME[a.may]} (không có thì list_connected_browsers chọn cái còn kết nối), "
+            f"quét 2 luồng VIDEO + ẢNH gần nhất (tối đa 30 mỗi luồng), CHỈ lấy link bài gốc + link ảnh xem trước, KHÔNG tải, KHÔNG lưu Drive, "
+            f"ghi bằng python tai-nguyen/scripts/spy_page_ghi.py --ma {qp[0]} --tep <json> (lỗi thì --loi). Đóng tab Chrome đã mở. {chung}"))
 
     pg = [k for k, t in nhan if t == "page"]
     hoi = [k for k, t in nhan if t == "hoi"]

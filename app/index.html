@@ -672,6 +672,20 @@ a.tq-t:hover{box-shadow:0 2px 8px rgba(0,0,0,.15)}
     </article>
     <article class="panel stack"><h3 style="margin:0">Link đã gửi</h3><div id="lkDays" class="daybar" role="group" aria-label="Chọn ngày"></div><div id="lkList"></div></article>
   </section>
+  <section class="view" id="v-q-page">
+    <div class="head"><div><h2>SPY bằng PAGE</h2><p>Gửi tên hoặc link page Facebook / Instagram → máy trực quét 2 luồng ẢNH và VIDEO gần nhất để xem. Ảnh xem trước dùng link gốc (sống vài giờ, không lưu Drive). Bấm Tải mới tải về Drive SPY/ngày và chuyển sang mục SPY bằng link.</p></div></div>
+    <article class="panel stack" id="sppBox">
+      <h3 style="margin:0">Quét page</h3>
+      <div class="row" style="gap:10px;align-items:end;flex-wrap:wrap">
+        <label class="f" for="sppPage" style="flex:3;min-width:240px">Page Facebook hoặc Instagram (tên hoặc link)<input id="sppPage" placeholder="vd: https://www.instagram.com/tenpage hoặc https://www.facebook.com/tenpage"></label>
+        <label class="f" for="sppSvc" style="flex:1;min-width:160px">Dịch vụ (khi tải)<input id="sppSvc" list="spySvcList" placeholder="vd: Maxfill"></label>
+        <button class="btn primary" id="sppSend" type="button">Quét</button>
+      </div>
+      <p class="note" id="sppMsg" style="margin:0"></p>
+    </article>
+    <article class="panel stack"><div class="row" style="justify-content:space-between;align-items:center"><h3 style="margin:0">Kết quả quét</h3><button class="btn" id="sppReload" type="button">Làm mới</button></div>
+      <div id="sppScans" class="daybar" role="group" aria-label="Chọn lần quét"></div><div id="sppList"></div></article>
+  </section>
   <section class="view" id="v-q-spy">
     <div class="head"><div>
       <h2>SPY đối thủ</h2>
@@ -1289,7 +1303,7 @@ function renderQueue(){
 function selectedQ(){return [...document.querySelectorAll("#qBody input:checked")].map(x=>x.value)}
 function updateCmd(){
   const ids=selectedQ();
-  $("#cmd").textContent=ids.length?`Mình duyệt bài ${ids.join(", ")} trong artifact "${ARTIFACT_NAME}" (slug 7da15101-3089-48f4-a826-a20c40c5e700).
+  $("#cmd").textContent=ids.length?`Mình duyệt bài ${ids.join(", ")} trong artifact "${ARTIFACT_NAME}" (slug __APP_SLUG__).
 1. Đọc các bài này từ kho dữ liệu của artifact (collection posts), tải ảnh/video về bai-cho-duyet/<ID>/, ghi caption.md và cập nhật lich-dang/lich-dang.md với trạng thái "Đã duyệt".
 2. Dùng merah-publisher lên lịch các bài trên Facebook đúng page và giờ Philippines.
 Mình xác nhận đã duyệt các bài: ${ids.join(", ")}.`:"Chọn ít nhất một bài đã duyệt.";
@@ -1326,7 +1340,7 @@ function openFix(a){const d=$("#confirmDlg");$("#cfTitle").textContent="Yêu c�
   $("#cfNo").onclick=()=>{d.close();$("#cfTitle").textContent="Xác nhận"}}
 
 /* ---------- routing ---------- */
-const NAV_IC={"t-tq":"🏠","p-nguon":"📁","p-y":"💡","p-tp":"🖼️","p-dang":"📅","p-bl":"💬","q-nguon":"📂","q-spy":"🔍","q-link":"🔗","q-y":"✍️","q-tp":"🎬","q-dang":"📣","a-camp":"📊","a-auto":"🤖","a-tp":"🏆","a-dl":"📈","f-all":"🗂️"};
+const NAV_IC={"t-tq":"🏠","p-nguon":"📁","p-y":"💡","p-tp":"🖼️","p-dang":"📅","p-bl":"💬","q-nguon":"📂","q-spy":"🔍","q-link":"🔗","q-page":"📡","q-y":"✍️","q-tp":"🎬","q-dang":"📣","a-camp":"📊","a-auto":"🤖","a-tp":"🏆","a-dl":"📈","f-all":"🗂️"};
 /* chữ hướng dẫn dài -> nút (!) cạnh tiêu đề, bấm mới hiện (sếp chốt 14/11/2026) */
 function infoize(){document.querySelectorAll(".view .head p:not([data-inf]), .view .panel > p.note:not([id]):not([data-inf]), .view .panel > .stack > p.note:not([id]):not([data-inf])").forEach(p=>{
   p.dataset.inf="1";if((p.textContent||"").trim().length<70)return;
@@ -1339,12 +1353,12 @@ const BRAND_LOGO_LT="",BRAND_LOGO_DK="";
   for(const [src,c] of [[BRAND_LOGO_LT,"lt"],[BRAND_LOGO_DK,"dk"]]){const im=document.createElement("img");im.src=src;im.alt="";im.className="brand-logo "+c;b.insertBefore(im,h)}})();
 const SUB={t:[["t-tq","Tổng quan","Việc chờ Sếp, bài hôm nay, số quảng cáo"]],
   p:[["p-nguon","File nguồn tư liệu","Tư liệu theo ngày trên Drive"],["p-y","Content ý tưởng","Ý tưởng, câu hỏi cho Sếp"],["p-tp","Media & thành phẩm","Xem trước, yêu cầu sửa"],["p-dang","Đăng bài lên fanpage","Lịch, duyệt, lên lịch"]],
-  q:[["q-nguon","File nguồn tư liệu","SPA · SPY · theo ngày"],["q-spy","SPY đối thủ","Quảng cáo, video đối thủ"],["q-link","SPY bằng link","Dán link → tự tải, tự edit"],["q-y","Content ý tưởng","Hook, nội dung quảng cáo"],["q-tp","Media & thành phẩm","Xem trước, yêu cầu sửa"],["q-dang","Đăng bài lên page","Chọn page, duyệt đăng"]],
+  q:[["q-nguon","File nguồn tư liệu","SPA · SPY · theo ngày"],["q-spy","SPY đối thủ","Quảng cáo, video đối thủ"],["q-link","SPY bằng link","Dán link → tự tải, tự edit"],["q-page","SPY bằng PAGE","Quét page → xem ảnh/video, bấm tải"],["q-y","Content ý tưởng","Hook, nội dung quảng cáo"],["q-tp","Media & thành phẩm","Xem trước, yêu cầu sửa"],["q-dang","Đăng bài lên page","Chọn page, duyệt đăng"]],
   a:[["a-camp","Chiến dịch test","Camp CLAUDE, đánh giá"],["a-auto","Chạy QC tự động","Tắt/bật/tăng/giảm, chờ duyệt"],["a-tp","Thành phẩm đã test","Giá mess, CPO, Win"],["a-dl","Đo lường","Slide phân tích khách & video"]],
   f:[["f-all","Thư mục & liên kết","Drive, Sheet, công cụ"]]};
 const GRP={t:["Trang chủ","Tổng quan","Việc đang chờ Sếp, bài đăng hôm nay và số quảng cáo."],p:["Phòng 1","Fanpage","Từ tư liệu tới bài đăng trên fanpage, làm theo thứ tự từng bước."],q:["Phòng 2","Sản xuất quảng cáo","Từ tư liệu tới bài quảng cáo đăng công khai trên đúng page."],a:["Phòng 3","Hiệu quả quảng cáo","Theo dõi chiến dịch và kết quả từng thành phẩm. Chỉ xem, cập nhật khi bấm Đồng bộ."],f:["Kho","Thư mục","Mọi thư mục, file và liên kết của MERAH."]};
 const SHOW={"t-tq":["t-tq"],"p-nguon":["p-nguon"],"p-y":["y-tuong"],"p-media":["anh","video"],"p-tp":["p-tp"],"p-dang":["lich"],"p-bl":["p-bl"],
-  "q-nguon":["q-nguon"],"q-y":["quang-cao"],"q-spy":["q-spy"],"q-link":["q-link"],"q-media":["anh","video"],"q-tp":["q-tp"],"q-dang":["q-dang"],"a-camp":["a-camp"],"a-auto":["a-auto"],"a-tp":["a-tp"],"a-dl":["a-dl"],"f-all":["f-all"]};
+  "q-nguon":["q-nguon"],"q-y":["quang-cao"],"q-spy":["q-spy"],"q-link":["q-link"],"q-page":["q-page"],"q-media":["anh","video"],"q-tp":["q-tp"],"q-dang":["q-dang"],"a-camp":["a-camp"],"a-auto":["a-auto"],"a-tp":["a-tp"],"a-dl":["a-dl"],"f-all":["f-all"]};
 const OLD={"p-media":"p-tp","q-media":"q-tp",lich:"p-dang","y-tuong":"p-y",anh:"p-tp",video:"p-tp",dang:"p-dang","quang-cao":"q-y"};
 let curView="t-tq";
 function route(){let h=location.hash.slice(1);h=OLD[h]||h;if(!SHOW[h])h="t-tq";const g=h[0];curView=h;
@@ -1374,6 +1388,7 @@ document.addEventListener("click",e=>{
 });
 window.addEventListener("hashchange",route);
 $("#pageFilter").addEventListener("change",e=>{S.page=e.target.value;render()});
+document.addEventListener("change",e=>{const g=e.target.closest&&e.target.closest("[data-pvg]");if(g){const t=document.getElementById("pvt-"+g.dataset.pvg);if(t)t.hidden=g.value!=="hen"}});
 $("#pCaption").addEventListener("input",capCount);
 $("#capGo").onclick=writeCaption;
 $("#capCopy").onclick=()=>copyText($("#pCaption").value);
@@ -1699,15 +1714,20 @@ async function answerQct(row,val){try{await sheetTool("update_values",{spreadshe
 const isoDay=t=>{t=String(t||"").trim();let m=t.match(/^(\d{4})-(\d{2})-(\d{2})/);if(m)return m[0];m=t.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})/);return m?`${m[3]}-${m[2].padStart(2,"0")}-${m[1].padStart(2,"0")}`:""};
 const postLink=id=>{id=String(id||"").trim();if(!id)return "—";const [pg,po]=id.includes("_")?id.split("_"):["",id];
   return `<a href="https://www.facebook.com/${esc(pg?pg+"/posts/"+po:id)}" target="_blank" rel="noopener" title="Mở bài trên Facebook" style="font-variant-numeric:tabular-nums">${esc(id)}</a>`};
-async function loadQcRows(){const v=valuesOf(await sheetTool("get_values",{spreadsheetId:SHEET_ID,range:"QUANG-CAO!A1:N500"}));
-  return v.slice(1).map((r,i)=>({row:i+2,id:r[0]||"",date:r[1]||"",src:r[2]||"",name:r[3]||"",type:r[4]||"",link:r[5]||"",style:r[6]||"",page:r[7]||"",st:r[8]||"",note:r[9]||"",log:r[10]||"",post:(r[11]||"").trim(),hist:(r[13]||"").trim(),cap:(r[12]||((r[9]||"").match(/^Caption:\s*([\s\S]*)/i)||[])[1]||"").trim()})).filter(r=>r.id||r.name)}
+async function loadQcRows(){const v=valuesOf(await sheetTool("get_values",{spreadsheetId:SHEET_ID,range:"QUANG-CAO!A1:P500"}));
+  return v.slice(1).map((r,i)=>({row:i+2,id:r[0]||"",date:r[1]||"",src:r[2]||"",name:r[3]||"",type:r[4]||"",link:r[5]||"",style:r[6]||"",page:r[7]||"",st:r[8]||"",note:r[9]||"",log:r[10]||"",post:(r[11]||"").trim(),hist:(r[13]||"").trim(),bk:(r[14]||"").trim(),gio:(r[15]||"").trim(),cap:(r[12]||((r[9]||"").match(/^Caption:\s*([\s\S]*)/i)||[])[1]||"").trim()})).filter(r=>r.id||r.name)}
 let qcRows=[];
+/* 23/11 sếp: bài bị Meta gỡ cùng app → đăng lại tay; cột O ghi "BACK UP ... bài cũ <id>" → hiện dấu ❗ + link bài mới (cột L) và bài cũ đã gỡ */
+function bkupNote(r){const b=String(r.bk||"");if(!/BACK UP/i.test(b))return "";const old=(b.match(/bài cũ (\d{10,})/i)||[])[1]||"",ads=(b.match(/Ads:\s*([^|\n]+)/)||[])[1]||"";
+  return `<div class="adsnote" title="${esc(b)}">❗ BACK UP – link đã thay bằng bài mới${old?` · bài cũ (đã gỡ): <s>${esc(old)}</s>`:""}${ads?` · Ads: ${esc(ads.trim())}`:""}</div>`}
+function bkSplit(r){if(!r.bk||!/BACK UP/i.test(r.bk))return "";const f=(k,l)=>{const sp=r[k+"Sp"]||0,ms=r[k+"Ms"]||0,pu=r[k+"Pu"]||0;if(!r[k+"N"])return `<div class="note">${l}: chưa có quảng cáo / chưa chi trong khoảng ngày này</div>`;return `<div class="note">${l}: chi <b>${sp.toLocaleString("vi-VN")}đ</b> · ${ms} tin${ms?` (${Math.round(sp/ms).toLocaleString("vi-VN")}đ/tin)`:""} · <b>${pu}</b> đơn${pu?` (${Math.round(sp/pu).toLocaleString("vi-VN")}đ/đơn)`:""}</div>`};
+  return `<div class="adsnote">${f("o","Ads cũ (bài đã gỡ)")}${f("n","Ads mới BACK UP")}<div class="note">Cột số bên phải = cộng cả hai.</div></div>`}
 function qcProg(r){const st=String(r.st||""),log=String(r.log||""),noTin=log.replace(/tin 24h: đã đăng[^.|\n]*/ig,"");
   if(!/đã duyệt|đã đăng/i.test(st))return "";
   const dang=/đã đăng/i.test(st)||!!r.post||/đã đăng \d{1,2}\/\d{1,2}/i.test(noTin),tin=/tin 24h: đã đăng/i.test(log);
   const tD=(noTin.match(/đã đăng (\d{1,2}\/\d{1,2}[^(,.|\n]*?\d{1,2}:\d{2})/i)||[])[1]||"",tT=(log.match(/tin 24h: đã đăng (\d{1,2}\/\d{1,2}\s*\d{1,2}:\d{2})/i)||[])[1]||"";
   const sd=/seeding: đã bình luận/i.test(log),tS=(log.match(/seeding: đã bình luận (\d{1,2}\/\d{1,2}\s*\d{1,2}:\d{2})/i)||[])[1]||"";
-  const ads=/lên ads:/i.test(log),tA=(log.match(/lên ads: (\d{1,2}\/\d{1,2}\s*\d{1,2}:\d{2})/i)||[])[1]||"";
+  const ads=/lên ads:/i.test(log)||/Ads:/.test(r.bk||""),tA=(log.match(/lên ads: (\d{1,2}\/\d{1,2}\s*\d{1,2}:\d{2})/i)||[])[1]||"";
   const steps=[["Đã duyệt",true,""],["Đã đăng page",dang,tD],["Tin 24h",tin,tT],["Seeding",sd,tS],["Đã lên ads",ads,tA]],k=steps.reduce((a,x,i)=>x[1]?i:a,0);
   // 15/11 sếp: đã đăng page mà chưa lên ads → dấu ! + lý do (cột K đoạn "Ads: <lý do>"; không ghi thì mặc định chờ gom lô)
   const chuaAds=dang&&!ads,lyDo=chuaAds?(((log.match(/(?:^|[|\n])\s*Ads:\s*([^|\n]+)/i)||[])[1]||"Chờ gom đủ lô (3–5 video đã đăng page)").trim()):"";
@@ -1717,7 +1737,7 @@ async function loadQDang(){const tb=$("#qDangBody");if(!mcp){tb.innerHTML='<tr><
     tb.innerHTML=shown.length?shown.slice().reverse().map(r=>{const done=/đã đăng|đã duyệt/i.test(r.st);
       return `<tr data-d="${esc(isoD(r.date)||"")}"><td>${esc(r.date)}</td><td>${r.link?`<a href="${esc(r.link)}" target="_blank" rel="noopener">${esc(r.name||r.id)}</a>`:esc(r.name||r.id)}<div class="note">${esc(r.src)}</div></td><td>${esc(r.type)}</td><td title="${esc(r.style)}"><b>${esc((String(r.style||"").match(/PC ?\d+/i)||[r.style||"—"])[0].replace(" ",""))}</b></td>
       <td>${esc(r.page||"—")}</td>
-      <td><span class="chip" style="--st:${/đã đăng/i.test(r.st)?"var(--accent)":/đã duyệt/i.test(r.st)?"var(--ok)":"var(--warn)"}">${esc(r.st||"Chờ chọn page")}</span>${qcProg(r)}</td><td>${postLink(r.post)}</td>
+      <td><span class="chip" style="--st:${/đã đăng/i.test(r.st)?"var(--accent)":/đã duyệt/i.test(r.st)?"var(--ok)":"var(--warn)"}">${esc(r.st||"Chờ chọn page")}</span>${qcProg(r)}</td><td>${postLink(r.post)}${bkupNote(r)}</td>
       <td>${done?"":`<a class="btn small" href="#q-tp">Duyệt ở Media &amp; thành phẩm</a>`}</td></tr>`}).join("")
       :'<tr><td colspan="8" class="muted">Chưa có thành phẩm quảng cáo chờ đăng.</td></tr>';dayFilterDom("qd",tb);
   }catch(e){tb.innerHTML=`<tr><td colspan="8" class="muted">${esc(errTxt(e))}</td></tr>`}}
@@ -1775,13 +1795,17 @@ function fbCard(r){const id=driveId(r.link),cap=fmtCap(r.cap)||"(Content QC chư
       <div class="row" style="justify-content:space-between"><span class="note">${esc(r.date)} · ${esc(r.src)} · ${esc(r.style)}</span><span class="chip" style="--st:${done?"var(--ok)":fix?"var(--danger)":"var(--warn)"}">${esc(r.st||"Chờ duyệt đăng")}</span></div>
       ${r.link?`<a class="btn small" href="${esc(r.link)}" target="_blank" rel="noopener" style="justify-self:start">▶ Mở video trên Drive (nếu khung không phát)</a>`:""}
       ${fixProgress(r.hist,r.st)}${(fix||/đang sửa/i.test(r.st))&&r.note?`<p class="note" style="margin:0"><b>Yêu cầu:</b> ${linkify(r.note)}</p>`:""}${histHTML(r.hist)}
-      ${posted?'<span class="note">Đã đăng lên page.</span>':done?'<span class="note">Đã duyệt – lượt kế tiếp sẽ đăng.</span>':`${r.page?"":`<select id="pv-${r.row}" aria-label="Chọn page"><option value="">— chọn page —</option>${PAGES.map(p=>`<option>${esc(p)}</option>`).join("")}</select>`}
+      ${posted?'<span class="note">Đã đăng lên page.</span>':done?`<span class="note">Đã duyệt – ${/^hẹn/i.test(r.gio)?esc(r.gio)+" (máy hẹn giờ trên Business Suite trong 1–2 phút)":"máy nhận trong 1–2 phút và đăng ngay"}.</span>`:`${r.page?"":`<select id="pv-${r.row}" aria-label="Chọn page"><option value="">— chọn page —</option>${PAGES.map(p=>`<option>${esc(p)}</option>`).join("")}</select>`}
+      <div class="row"><label class="note" for="pvg-${r.row}">Giờ đăng</label><select id="pvg-${r.row}" aria-label="Chọn giờ đăng" data-pvg="${r.row}"><option value="ngay">Đăng ngay</option><option value="hen">Hẹn giờ (giờ VN)…</option></select><input type="datetime-local" id="pvt-${r.row}" hidden aria-label="Ngày giờ đăng (giờ VN)"></div>
       <div class="row"><button class="btn primary" data-pvok="${r.row}">Duyệt đăng</button><button class="btn" data-pvfix="${r.row}">Yêu cầu sửa</button></div>`}
     </div></article>`}
 async function pvApprove(row){const r=qcRows.find(x=>x.row===row);if(!r)return;const pg=r.page||($("#pv-"+row)&&$("#pv-"+row).value);
   if(!pg){toast("Chọn page trước");return}
-  if(!await confirmBox(`Duyệt đăng "${r.name||r.id}" lên ${pg}? Lượt kế tiếp sẽ đăng công khai.`))return;
-  try{await sheetTool("update_values",{spreadsheetId:SHEET_ID,range:`QUANG-CAO!H${row}:I${row}`,values:[[pg,"Đã duyệt"]]});toast("Đã duyệt "+(r.name||r.id));loadPreview()}catch(e){toast(errTxt(e))}}
+  const gs=$("#pvg-"+row),gt=$("#pvt-"+row);let gio="Đăng ngay";
+  if(gs&&gs.value==="hen"){const v=gt&&gt.value;if(!v){toast("Chọn ngày giờ đăng");return}if(new Date(v+":00+07:00")<new Date()){toast("Giờ hẹn đã qua – chọn Đăng ngay hoặc giờ sau");return}gio="Hẹn: "+v.replace("T"," ")+" (giờ VN)"}
+  if(!await confirmBox(`Duyệt đăng "${r.name||r.id}" lên ${pg} – ${gio}? Máy nhận việc trong 1–2 phút.`))return;
+  try{await sheetTool("update_values",{spreadsheetId:SHEET_ID,range:`QUANG-CAO!P${row}`,values:[[gio]]});
+    await sheetTool("update_values",{spreadsheetId:SHEET_ID,range:`QUANG-CAO!H${row}:I${row}`,values:[[pg,"Đã duyệt"]]});toast("Đã duyệt "+(r.name||r.id)+" – "+gio);loadPreview()}catch(e){toast(errTxt(e))}}
 async function pvFix(row){const r=qcRows.find(x=>x.row===row);if(!r)return;const note=await askText("Yêu cầu sửa "+(r.name||r.id),"Cần sửa gì? (video, chữ, caption…) – có thể dán ảnh khoanh lỗi bên dưới",{img:true,tag:"qc_"+String(r.name||r.id).replace(/[^\w-]+/g,"")});if(!note)return;
   const h=((r.hist?r.hist+"\n":"")+`${nowVN()} – Sếp yêu cầu sửa: ${note}`);
   try{await sheetTool("update_values",{spreadsheetId:SHEET_ID,range:`QUANG-CAO!I${row}:J${row}`,values:[["Cần sửa",note]]});await sheetTool("update_values",{spreadsheetId:SHEET_ID,range:`QUANG-CAO!N${row}`,values:[[h]]});toast("Đã gửi yêu cầu sửa – nhân viên sẽ làm lại");loadPreview()}catch(e){toast(errTxt(e))}}
@@ -1950,22 +1974,22 @@ async function syncCre(){if(!mcp){toast("App chưa được phép dùng kết n�
     let sets=[];try{sets=(await adsAll("adset",["id","name","start_time","effective_status"],[TEST_F],adrArgs())).map(x=>({id:x.id,start:x.start_time||""}))}catch(e){}
     let tp=[];try{const top=await kids(FOLD["q-tp"]);for(const fo of top.filter(f=>kindOf(f)==="Thư mục")){const fs=await kids(fo.id);tp.push(...fs.filter(f=>["Ảnh","Video"].includes(kindOf(f))).map(f=>({...f,_day:folderDate(fo)})))}
       tp.push(...top.filter(f=>["Ảnh","Video"].includes(kindOf(f))).map(f=>({...f,_day:(f.createdTime||"").slice(0,10)})))}catch(e){}
-    let qc=[];try{qc=(await loadQcRows()).map(r=>({day:isoDay(r.date),name:r.name,type:r.type,link:r.link,post:r.post,page:r.page,st:r.st}))}catch(e){}
+    let qc=[];try{qc=(await loadQcRows()).map(r=>({day:isoDay(r.date),name:r.name,type:r.type,link:r.link,post:r.post,page:r.page,st:r.st,bk:r.bk||""}))}catch(e){}
     if(run!==S.creRun)return;const snap={at:new Date().toISOString(),label,ads,sets,qc,tp:tp.map(f=>({title:f.title,mimeType:f.mimeType,viewUrl:f.viewUrl,_day:f._day,createdTime:f.createdTime}))};S.creSnap=snap;renderCre();if(db)try{await db.doc("qc/creatives").set(snap)}catch(e){}
   }catch(e){$("#creTime").textContent=errTxt(e)}finally{btn.disabled=false}}
 function driveOpen(u){u=String(u||"");const m=u.match(/\/file\/d\/([\w-]+)/)||u.match(/[?&]id=([\w-]+)/);return m?`https://drive.google.com/file/d/${m[1]}/view`:u}
 const isOkQc=st=>/đã duyệt|đã đăng/i.test(String(st||""));
 function renderCre(){const s=S.creSnap;if(!s)return;const rows=new Map();
-  if((s.qc||[]).length&&(s.qc||[]).every(q=>q.st===undefined)&&mcp&&!renderCre._auto){renderCre._auto=1;setTimeout(syncCre,300)}
+  if((s.qc||[]).length&&(s.qc||[]).every(q=>q.st===undefined||q.bk===undefined)&&mcp&&!renderCre._auto){renderCre._auto=1;setTimeout(syncCre,300)}
   const get=(key,init)=>{if(!rows.has(key))rows.set(key,{...init,mSpend:0,mRes:0,mPur:0,lSpend:0,lRes:0,lPur:0,allPur:0,ads:0,on:0,im:0,lc:0,link:""});return rows.get(key)};
   const tpLink=new Map();for(const f of s.tp||[]){const {code}=parseAdName(f.title.replace(/\.[^.]+$/,""));if(code&&!tpLink.has(f._day+"|"+code))tpLink.set(f._day+"|"+code,f.viewUrl)}
   for(const q of s.qc||[]){if(q.st!==undefined&&!isOkQc(q.st))continue;const {code}=parseAdName(q.name);if(!q.day&&!code)continue;const r=get(q.day+"|"+(code||q.name),{day:q.day,name:code||q.name,type:q.type||(code&&code.startsWith("VD")?"Video":"Ảnh")});
-    if(q.post)r.post=q.post;if(q.link)r.link=driveOpen(q.link);else if(!r.link)r.link=tpLink.get(q.day+"|"+(code||q.name))||"";if(q.page)r.page=q.page;r.ok=true}
+    if(q.post)r.post=q.post;if(q.bk)r.bk=q.bk;if(q.link)r.link=driveOpen(q.link);else if(!r.link)r.link=tpLink.get(q.day+"|"+(code||q.name))||"";if(q.page)r.page=q.page;r.ok=true}
   const byPost=new Map([...rows.values()].filter(r=>r.post).map(r=>[r.post.split("_").pop(),r]));
   const startBy=new Map((s.sets||[]).map(x=>[String(x.id),x.start]));
   for(const a of s.ads||[]){if(!isTest(a.name)&&!isTest(a.campaign_name))continue;const {code,date}=parseAdName(a.name);const day=date||(a.created_time||"").slice(0,10);let key=code?day+"|"+code:"camp|"+a.campaign_name;if(code&&!rows.has(key)){const m=[...rows.values()].filter(x=>x.name===code&&x.day<=day).sort((x,y)=>y.day.localeCompare(x.day))[0];if(m)key=m.day+"|"+code}if(!code||!rows.has(key))continue;
     const r=get(key,{day:code?day:(a.created_time||"").slice(0,10),name:code||a.campaign_name,type:code?(code.startsWith("VD")?"Video":"Ảnh"):"—",old:!code});
-    r.ads++;const onA=String(a.status||"").toUpperCase()!=="PAUSED"&&!/PAUSED/i.test(a.effective_status||"");if(onA){r.on++;const st=startBy.get(String(a.adset_id||""));if(st&&Date.parse(st)>Date.now())r.sched=(r.sched||0)+1;else if(/PENDING|IN_PROCESS|REVIEW/i.test(a.effective_status||""))r.review=(r.review||0)+1;else r.live=(r.live||0)+1}const sp=num(a.amount_spent),pur=num(a.omni_purchase);r.allPur+=pur;r.im+=num(a.impressions);r.lc+=num(a.link_click);
+    r.ads++;const onA=String(a.status||"").toUpperCase()!=="PAUSED"&&!/PAUSED/i.test(a.effective_status||"");if(onA){r.on++;const st=startBy.get(String(a.adset_id||""));if(st&&Date.parse(st)>Date.now())r.sched=(r.sched||0)+1;else if(/PENDING|IN_PROCESS|REVIEW/i.test(a.effective_status||""))r.review=(r.review||0)+1;else r.live=(r.live||0)+1}const sp=num(a.amount_spent),pur=num(a.omni_purchase);r.allPur+=pur;if(r.bk){/* 24/11 sếp: BACK UP hiện riêng số ads cũ (bài đã gỡ) + ads mới, tổng vẫn cộng cả hai */const o=(/BACK UP/i.test(a.name||"")||Date.parse(a.created_time||"")>=Date.parse("2026-11-23T13:00:00+07:00"))?"n":"o";r[o+"Sp"]=(r[o+"Sp"]||0)+sp;r[o+"Ms"]=(r[o+"Ms"]||0)+msgOf(a);r[o+"Pu"]=(r[o+"Pu"]||0)+pur;r[o+"N"]=(r[o+"N"]||0)+1}r.im+=num(a.impressions);r.lc+=num(a.link_click);
     if(isSales(a.objective,a.campaign_name)){r.lSpend+=sp;r.lPur+=pur;r.lRes+=msgOf(a)}else{r.mSpend+=sp;r.mRes+=msgOf(a);r.mPur+=pur}}
   const days=new Map();for(const r of rows.values()){if(!days.has(r.day))days.set(r.day,[]);days.get(r.day).push(r)}
   const v1=r=>{if(!r.mSpend)return "—";const c=r.mRes?r.mSpend/r.mRes:Infinity;if(r.ads&&!r.on)return c<=KPI_MESS?"Đã tắt":"Không win";if(r.mRes<5&&r.mSpend<50000)return "Đang test";return c<=KPI_MESS?"Win":r.mSpend>KPI_MESS*5?"Không win":"Đang test"};
@@ -1976,7 +2000,7 @@ function renderCre(){const s=S.creSnap;if(!s)return;const rows=new Map();
   $("#creList").innerHTML=days.size?[...days.keys()].sort().reverse().map(d=>`<article class="panel" style="overflow-x:auto" data-d="${esc(d||"")}"><h3>${d?fmtDate(d)+" · "+d.split("-").reverse().join("/"):"Không rõ ngày"}</h3>
     <table class="q"><thead><tr><th>Tên tư liệu</th><th>ID post</th><th>Thể loại</th><th>Tình trạng${tipI("tt")}</th><th class="n">Đã chi${tipI("chi")}</th><th>Giá mess${tipI("gmess")}</th><th class="n">Lượt mua${tipI("lmua")}</th><th>CPO (camp lượt mua)${tipI("cpolm")}</th><th>CPO tổng${tipI("cpotong")}</th><th>Đánh giá${tipI("dg")}</th></tr></thead><tbody>
     ${days.get(d).map(r=>{const dg=danhGia.get(r.name)||{};const tot=r.mSpend+r.lSpend;
-      return `<tr><td>${r.link?`<a href="${esc(driveOpen(r.link))}" target="_blank" rel="noopener" title="Mở video trên Google Drive">▶ ${esc(r.name)}</a>`:esc(r.name)}${r.old?'<div class="note">quảng cáo cũ (theo tên chiến dịch)</div>':""}${r.page?`<div class="note">${esc(r.page)}</div>`:""}</td><td>${r.post?postLink(r.post):"—"}</td><td>${esc(r.type)}</td>
+      return `<tr><td>${r.link?`<a href="${esc(driveOpen(r.link))}" target="_blank" rel="noopener" title="Mở video trên Google Drive">▶ ${esc(r.name)}</a>`:esc(r.name)}${r.old?'<div class="note">quảng cáo cũ (theo tên chiến dịch)</div>':""}${r.page?`<div class="note">${esc(r.page)}</div>`:""}</td><td>${r.post?postLink(r.post):"—"}${bkupNote(r)}${bkSplit(r)}</td><td>${esc(r.type)}</td>
       <td>${!r.ads?'<span class="chip" style="--st:var(--muted)">Chưa lên camp</span>':r.live?`<span class="chip" style="--st:var(--ok)">Đang chạy</span>${!(r.mSpend+r.lSpend)?`<div class="note">chưa chi trong khoảng ngày đang xem</div>`:""}${r.sched?`<div class="note">+${r.sched} quảng cáo hẹn giờ</div>`:""}`:r.review?'<span class="chip" style="--st:var(--warn)" title="Meta đang duyệt quảng cáo, duyệt xong tự chạy">⏳ Meta đang duyệt</span>':r.sched?'<span class="chip" style="--st:var(--warn)" title="Nhóm đặt giờ bắt đầu trong tương lai (06:00 PH), trước giờ đó không chi">⏰ Hẹn giờ 06:00 PH</span>':'<span class="chip" style="--st:var(--danger)">Đã tắt</span>'}</td>
       <td class="n"${spl(`Camp tin nhắn: ${vnd(r.mSpend)}\nCamp lượt mua: ${vnd(r.lSpend)}`)}>${vnd(tot)}</td><td${spl(`${intf(r.mRes)} mess từ camp tin nhắn (tính giá mess)\n${intf(r.lRes)} mess từ camp lượt mua (không tính vào giá mess)`)}>${r.mRes?vnd(r.mSpend/r.mRes):r.mSpend?"chưa có tin":"—"}</td><td class="n"${spl(`${intf(r.mPur)} đơn từ camp tin nhắn\n${intf(r.lPur)} đơn từ camp lượt mua`)}>${r.allPur?`<b style="color:var(--ok)">${intf(r.allPur)}</b>${r.allPur>r.lPur?`<div class="note">${intf(r.allPur-r.lPur)} từ camp tin nhắn</div>`:""}`:"—"}</td><td>${r.lPur?vnd(r.lSpend/r.lPur):r.lSpend?"chưa có lượt mua":"—"}</td><td>${r.allPur?vnd(tot/r.allPur):"—"}</td>
       <td>${dg.label?chip(dg.label):`Mess: ${chip(v1(r))}<br>Lượt mua: ${chip(v2(r))}`}${dg.note?`<div class="note">${esc(dg.note)}</div>`:""}</td></tr>`}).join("")}</tbody></table></article>`).join("")
@@ -2341,6 +2365,55 @@ async function spyLinkSend(){const msg=t=>$("#lkMsg").textContent=t;if(!mcp){msg
     msg(`Đã gửi ${ok} link`+(dup?` · ${dup} link đã gửi trước đó (bỏ qua để không tải trùng)`:"")+(ok?" · đã lưu vào tab SPY-ADS để đội EDIT làm lại":""))}
   catch(e){msg("Chưa gửi được: "+(errTxt?errTxt(e):e))}finally{$("#lkSend").disabled=false}}
 document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("#lkSend"))spyLinkSend()});
+/* SPY bằng PAGE (sếp yêu cầu 20/11/2026): app ghi tab SPY-PAGE 'Chờ quét' → canh_spy.py máy trực quét bằng Chrome (tac-vu/spy-quet-page.md)
+   → G = JSON ảnh, H = JSON video [{u: link bài, t: ảnh xem trước, d: ngày, c: chữ}]. Ảnh xem trước = link CDN gốc, KHÔNG lưu Drive.
+   Nút Tải = đi đúng đường SPY bằng link (spyAppend + spyPing) → máy tải về Drive SPY/<ngày>. */
+const SPP={rows:[],sel:"",tab:"vid"};
+function sppJ(s){try{const a=JSON.parse(s||"[]");return Array.isArray(a)?a:[]}catch(e){return []}}
+function sppPlat(u){return /instagram\.com|^@/i.test(u)?"Instagram":"Facebook"}
+function sppTen(u){const m=String(u).match(/(?:facebook|instagram)\.com\/(?:profile\.php\?id=)?([^/?#&]+)/i);return m?decodeURIComponent(m[1]):String(u).replace(/^@/,"")}
+async function loadSpp(){const box=$("#sppList");if(!mcp){box.innerHTML='<div class="empty">App chưa được phép dùng Google Sheets.</div>';return}
+  try{const v=valuesOf(await sheetTool("get_values",{spreadsheetId:SHEET_ID,range:"SPY-PAGE!A1:I500"}));
+    SPP.rows=v.slice(1).map((r,i)=>({row:i+2,ma:r[0]||"",ngay:r[1]||"",plat:r[2]||"",page:r[3]||"",svc:r[4]||"",st:(r[5]||"").trim(),img:sppJ(r[6]),vid:sppJ(r[7]),note:r[8]||""})).filter(r=>r.ma).reverse();
+    if(!SPP.rows.find(r=>r.ma===SPP.sel))SPP.sel=SPP.rows[0]?SPP.rows[0].ma:"";
+    try{await loadSpySaved()}catch(e){}renderSpp()}
+  catch(e){box.innerHTML=`<div class="empty">Chưa đọc được tab SPY-PAGE: ${esc(errTxt(e))}</div>`}}
+function renderSpp(){const sc=$("#sppScans"),box=$("#sppList");
+  if(!SPP.rows.length){sc.innerHTML="";box.innerHTML='<div class="empty">Chưa quét page nào. Dán tên/link page rồi bấm Quét.</div>';return}
+  sc.innerHTML=SPP.rows.slice(0,20).map(r=>`<button type="button" class="chip${r.ma===SPP.sel?" on":""}" data-sppsel="${esc(r.ma)}" aria-pressed="${r.ma===SPP.sel}">${r.plat==="Instagram"?"📷":"📘"} ${esc(sppTen(r.page))} · ${esc(/^Đã quét/.test(r.st)?(r.vid.length+" video · "+r.img.length+" ảnh"):r.st.split("(")[0].trim()||"Chờ quét")}</button>`).join("");
+  const r=SPP.rows.find(x=>x.ma===SPP.sel);if(!r){box.innerHTML="";return}
+  if(!/^Đã quét/.test(r.st)){box.innerHTML=`<div class="empty">${esc(r.st||"Chờ quét")} – ${esc(r.page)}${r.note?"<br>"+esc(r.note):""}<br><span class="note">Máy trực quét trong vài phút, bấm Làm mới để xem.</span></div>`;return}
+  const ds=SPP.tab==="img"?r.img:r.vid,saved=new Set((SPY.saved||[]).filter(x=>!/bỏ qua|bỏ hẳn/i.test(x.st)).map(x=>String(x.id)));
+  box.innerHTML=`<div class="row" style="gap:8px;margin-bottom:10px;flex-wrap:wrap"><button type="button" class="chip${SPP.tab==="vid"?" on":""}" data-spptab="vid">🎬 Video (${r.vid.length})</button><button type="button" class="chip${SPP.tab==="img"?" on":""}" data-spptab="img">🖼️ Ảnh (${r.img.length})</button>
+    <span class="note">Quét ${esc(r.st.replace(/^Đã quét\s*/,""))} · ảnh xem trước tự hết hạn sau vài giờ, quét lại khi cần</span></div>`+
+    (ds.length?`<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px">${ds.map((x,i)=>{const k=linkKey(x.u),da=saved.has(k);
+      return `<figure style="margin:0;border:1px solid var(--line,#ddd);border-radius:10px;overflow:hidden;background:var(--card,#fff)">
+        <a href="${esc(x.u)}" target="_blank" rel="noopener" style="display:block;position:relative;aspect-ratio:${SPP.tab==="vid"?"9/16":"1/1"};background:#eee">
+          ${x.t?`<img src="${esc(x.t)}" alt="" loading="lazy" referrerpolicy="no-referrer" style="width:100%;height:100%;object-fit:cover" onerror="this.replaceWith(Object.assign(document.createElement('span'),{textContent:'Mở bài gốc ↗',style:'position:absolute;inset:0;display:grid;place-items:center;font-size:13px'}))">`:'<span style="position:absolute;inset:0;display:grid;place-items:center;font-size:13px">Mở bài gốc ↗</span>'}
+          ${SPP.tab==="vid"?'<span style="position:absolute;inset:auto 6px 6px auto;background:#0009;color:#fff;border-radius:99px;padding:2px 8px;font-size:12px">▶</span>':""}</a>
+        <figcaption style="padding:6px 8px;font-size:12px;display:flex;gap:6px;align-items:center;justify-content:space-between"><span class="note" style="overflow:hidden;white-space:nowrap;text-overflow:ellipsis">${esc(x.d||"")}${x.c?" · "+esc(x.c):""}</span>
+          ${da?'<span class="note" style="white-space:nowrap">✓ Đã gửi tải</span>':`<button type="button" class="btn" style="padding:3px 10px" data-spptai="${i}">Tải</button>`}</figcaption></figure>`}).join("")}</div>`
+      :'<div class="empty">Không thấy '+(SPP.tab==="img"?"ảnh":"video")+' nào ở page này.</div>')}
+async function sppSend(){const msg=t=>$("#sppMsg").textContent=t;if(!mcp){msg("App chưa được phép dùng Google Sheets.");return}
+  let pg=$("#sppPage").value.trim();if(!pg){msg("Dán tên hoặc link page Facebook / Instagram.");return}
+  const plat=sppPlat(pg);if(!/^https?:\/\//i.test(pg))pg=plat==="Instagram"?"https://www.instagram.com/"+pg.replace(/^@/,""):"https://www.facebook.com/"+pg;
+  $("#sppSend").disabled=true;msg("Đang gửi…");
+  try{const v=valuesOf(await sheetTool("get_values",{spreadsheetId:SHEET_ID,range:"SPY-PAGE!A1:A500"}));const r=Math.max(v.length,1)+1,d=new Date(),p2=n=>String(n).padStart(2,"0");
+    const ma=`SPP-${d.getFullYear()}${p2(d.getMonth()+1)}${p2(d.getDate())}${p2(d.getHours())}${p2(d.getMinutes())}${p2(d.getSeconds())}`;
+    await sheetTool("update_values",{spreadsheetId:SHEET_ID,range:`SPY-PAGE!A${r}:F${r}`,values:[[ma,`${ymdL(d)} ${p2(d.getHours())}:${p2(d.getMinutes())}`,plat,pg,$("#sppSvc").value.trim(),"Chờ quét"]]});
+    SPP.sel=ma;$("#sppPage").value="";msg("Đã gửi – máy trực quét trong vài phút, bấm Làm mới để xem.");await loadSpp()}
+  catch(e){msg("Chưa gửi được: "+errTxt(e))}finally{$("#sppSend").disabled=false}}
+async function sppTai(i){const r=SPP.rows.find(x=>x.ma===SPP.sel);if(!r)return;const x=(SPP.tab==="img"?r.img:r.vid)[i];if(!x)return;
+  const svc=r.svc||$("#sppSvc").value.trim();if(!svc){toast("Gõ Dịch vụ ở ô trên trước khi tải");$("#sppSvc").focus();return}
+  try{const key=linkKey(x.u);await loadSpySaved();if((SPY.saved||[]).find(y=>String(y.id)===key&&!/bỏ qua|bỏ hẳn/i.test(y.st))){toast("Đã gửi tải trước đó");renderSpp();return}
+    const loai=SPP.tab==="img"?"ẢNH":"VIDEO";
+    await spyAppend([ymdL(new Date()),svc,linkPlat(x.u),sppTen(r.page),"",x.u,"",`SPY-CLONE · ${LK_TAG} · Từ SPY bằng PAGE (${r.ma}) · Loại: ${loai}${loai==="ẢNH"?" (tải ảnh gốc, không dựng video)":""} · EDIT clone ngay sau khi tải, không cần hỏi Sếp phong cách/page`,"Dùng làm ý tưởng",key]);
+    const st=await spyPing(key,sppTen(r.page),x.u,svc,`Từ SPY bằng PAGE · Loại: ${loai}`);
+    toast(st==="sent"?"Đã gửi – máy đang tải, xem ở mục SPY bằng link":"Đã gửi – máy sẽ tải ở lượt kế tiếp");await loadSpySaved();renderSpp()}
+  catch(e){toast("Chưa gửi được: "+errTxt(e))}}
+document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("#sppSend,#sppReload,[data-sppsel],[data-spptab],[data-spptai]");if(!t)return;
+  if(t.id==="sppSend")sppSend();else if(t.id==="sppReload")loadSpp();else if(t.dataset.sppsel){SPP.sel=t.dataset.sppsel;renderSpp()}
+  else if(t.dataset.spptab){SPP.tab=t.dataset.spptab;renderSpp()}else if(t.dataset.spptai!=null){t.disabled=true;sppTai(+t.dataset.spptai)}});
 async function spyAppend(row){const v=await spyRows();const r=Math.max(v.length,1)+1;await sheetTool("update_values",{spreadsheetId:SHEET_ID,range:`SPY-ADS!A${r}:J${r}`,values:[row]});return r}
 async function spySave(id,use){const a=SPY.res.find(x=>String(x.id)===id);if(!a)return;if(SPY.savedIds.has(id)){toast("Đã lưu rồi");return}
   try{await spyAppend([ymdL(new Date()),spyLabel(SPY.svc),"Facebook/Instagram (Ad Library)",a.page_name||"",CUR_CC[a.currency]||a.currency||"",`https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=ALL&view_all_page_id=${a.page_id}&media_type=${(SPY.q&&SPY.q.media)||"all"}&search_type=page`,`Điểm spy ${a.score??0} · chạy ${a.days} ngày${a.pageN>=3?` · page chạy ${a.pageN} QC`:""}`,`Từ khoá: ${a._kw}${a.ad_creative_link_title?" · "+a.ad_creative_link_title:""}`,use?"Dùng làm ý tưởng":"Đã lưu",id]);
@@ -2471,7 +2544,7 @@ document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest
   const sb=e.target.closest&&e.target.closest("[data-blsub]");if(sb){BL.sub=sb.dataset.blsub;renderBL();return}
   const a=e.target.closest&&e.target.closest("[data-blact]");if(a)blAct(+a.dataset.blrow,a.dataset.blact)});
 document.addEventListener("change",e=>{if(e.target&&["blDay","blDate","blPage"].includes(e.target.id))renderBL()});
-const LOADERS={"p-bl":loadBL,"q-y":()=>{loadHoi();loadPc()},"t-tq":loadTq,"p-nguon":()=>{loadNguon("p-nguon");loadHoi()},"q-nguon":()=>{loadNguon("q-nguon");loadHoi()},"p-tp":()=>{renderPagePreview();loadTp("p-tp")},"q-tp":()=>{loadTp("q-tp");loadPreview()},"q-dang":loadQDang,"p-y":loadHoi,"a-dl":loadDL,"a-auto":loadQct,"q-spy":loadSpySaved,"q-link":loadSpySaved};
+const LOADERS={"p-bl":loadBL,"q-y":()=>{loadHoi();loadPc()},"t-tq":loadTq,"p-nguon":()=>{loadNguon("p-nguon");loadHoi()},"q-nguon":()=>{loadNguon("q-nguon");loadHoi()},"p-tp":()=>{renderPagePreview();loadTp("p-tp")},"q-tp":()=>{loadTp("q-tp");loadPreview()},"q-dang":loadQDang,"p-y":loadHoi,"a-dl":loadDL,"a-auto":loadQct,"q-spy":loadSpySaved,"q-link":loadSpySaved,"q-page":loadSpp};
 function lazyLoad(h){if(!LOADERS[h]||loaded[h]||!mcp)return;loaded[h]=true;LOADERS[h]()}
 document.addEventListener("click",e=>{
   const rl=e.target.closest("[data-reload]");if(rl){const h=rl.dataset.reload;loaded[h]=true;LOADERS[h]&&LOADERS[h]();return}

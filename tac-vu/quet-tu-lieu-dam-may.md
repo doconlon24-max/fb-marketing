@@ -1,5 +1,7 @@
 # Tác vụ ĐÁM MÂY: quét tư liệu + đăng bài đã duyệt (MERAH Beauty)
 
+> ⛔ **23/11/2026 – KHÔNG ĐĂNG QUA API NỮA** (app MERAH bị Meta xoá, bài đăng qua app bị gỡ). Mọi chỗ `fb_api.py` / `dang_tu_dong.py` / `FB_USER_TOKEN` trong file này ĐÃ BỎ: bài Đã duyệt chưa có ID post → ghi cột K `CHỜ ĐĂNG CHROME`, tác vụ máy **MERAH – Đăng bài Chrome** (`tac-vu/dang-bai-chrome.md`) đăng/hẹn giờ trên Business Suite + Tin 24h + seeding. Quá giờ >2 tiếng chưa có ID → báo Sếp trên app (HOI-SEP).
+
 Chạy 4 lần/ngày: 9h, 13h, 17h, 21h giờ VN. Bạn đang chạy TRÊN ĐÁM MÂY, thư mục làm việc = kho `fb-he-thong`. Đọc `HUONG-DAN.md` và `tai-nguyen/duong-dan.md` trước. Báo cáo bằng tiếng Việt. Không có Chrome.
 
 ## Kết nối cần dùng (connector claude.ai)

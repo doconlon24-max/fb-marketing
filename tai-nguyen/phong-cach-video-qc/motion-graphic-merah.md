@@ -1,3 +1,5 @@
+> **🎨 TÔNG CHỦ ĐẠO MERAH TỪ 20/11/2026 = XÁM – TRẮNG (sếp chốt):** nền trắng, logo MR xám bạc ánh kim, chữ xám than, điểm nhấn vàng nhạt rất ít; mẫu chuẩn = avatar page `tai-nguyen/thuong-hieu/avatar-merah-xam-trang.jpg`, bảng màu `tai-nguyen/merah-style-guide.md` mục 0–2. Mọi màu nâu/kem/vàng/nâu đỏ ghi bên dưới = HẾT HIỆU LỰC chỗ nào mâu thuẫn.
+
 # BỘ MOTION GRAPHIC CHUẨN TÔNG MERAH (sếp duyệt 10/11/2026)
 
 Mục tiêu: mỗi video đa dạng bố cục/phong cách nhưng **cùng một tông thương hiệu**. Nguồn: `tai-nguyen/merah-style-guide.md`.

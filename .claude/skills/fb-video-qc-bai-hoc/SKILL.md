@@ -2,6 +2,7 @@
 name: fb-video-qc-bai-hoc
 description: Sổ bài học dựng/sửa video quảng cáo MERAH rút từ MỌI lần sếp yêu cầu sửa. BẮT BUỘC đọc trước khi dựng hoặc sửa bất kỳ video QC nào (PC07 HyperFrames, SPY clone, SPA), và BẮT BUỘC ghi thêm bài học sau mỗi lần sửa xong. Dùng khi "dựng video quảng cáo", "sửa video", "Cần sửa", QUANG-CAO yêu cầu sửa, canh_spy làn dựng/sửa.
 ---
+> **🎨 TÔNG CHỦ ĐẠO MERAH TỪ 20/11/2026 = XÁM – TRẮNG (sếp chốt):** nền trắng, logo MR xám bạc ánh kim, chữ xám than, điểm nhấn vàng nhạt rất ít; mẫu chuẩn = avatar page `tai-nguyen/thuong-hieu/avatar-fb-xam-trang.jpg`, bảng màu `tai-nguyen/fb-style-guide.md` mục 0–2. Mọi màu nâu/kem/vàng/nâu đỏ ghi bên dưới = HẾT HIỆU LỰC chỗ nào mâu thuẫn.
 
 # Sổ bài học video QC MERAH
 
@@ -11,6 +12,7 @@ Mục tiêu: lỗi sếp đã bắt **một lần thì không bao giờ lặp l�
 Đọc toàn bộ mục **B (luật đã học)** + `bai-hoc.md` (nhật ký chi tiết, mới nhất ở cuối). Trước khi nộp, tự soát từng dòng của mục B trên bản render (xem khung hình `ffmpeg … tile`, `kiem_tra_muot.py`). Vi phạm dòng nào thì sửa trước khi nộp.
 
 ## B. Luật đã học (gộp từ các lần sếp sửa – áp dụng MỌI video)
+- **(20/11) TÔNG MÀU VIDEO = XÁM – TRẮNG (sếp chốt, mẫu avatar `tai-nguyen/thuong-hieu/avatar-fb-xam-trang.jpg`):** thẻ tiêu đề, phụ đề, khung, nền motion graphic, outro, logo → nền trắng/xám nhạt, logo MR xám bạc ánh kim, chữ xám than; vàng chỉ là gạch mảnh nhấn nhỏ; Giáng sinh thêm ruy băng đỏ + châu vàng ở góc/viền. KHÔNG nền nâu/kem/nâu đỏ, không chữ vàng nâu làm chủ đạo nữa. Áp cho video page, video QC (PC07 HyperFrames, SPY clone, SPA) và Reels.
 **Phong cách & công cụ**
 1. Chỉ dựng bằng **PC07 HyperFrames** (`build_pc07.py` / `build_pc07b.py`). CẤM `spy_merah.py` / `dung_qc_*.py` làm thành phẩm (14–15/11: "cực kỳ xấu"). Đám mây không render được → không dựng, để máy dựng.
 2. Dải chữ + nền ở đáy **≤ 15% chiều cao** khung; video khách chiếm phần còn lại (15/11 VD2).
@@ -22,7 +24,7 @@ Mục tiêu: lỗi sếp đã bắt **một lần thì không bao giờ lặp l�
 6. Mỗi cảnh quay là **1 đoạn liền mạch**, không chắp đoạn 1–2s → không "nhảy ảnh/giật" (VD7 v4). Chạy `kiem_tra_muot.py` phải MƯỢT, không NHẢY CẢNH.
 7. Tốc độ gốc 1x, không quay chậm (thay bằng dừng hình nét + khoanh vùng).
 8. Đoạn cuối tư liệu thường là khách sau khi đẹp quay mặt trái→phải: **đưa trọn đoạn đó vào phần kết quả** (VD4 v5).
-9. Phần kết quả/"Hello, new glow": chọn đoạn **mặt khách ở giữa khung, cân đối**; reframe/crop để mặt luôn ở giữa ở MỌI cảnh quay (hook, khách nói, after, ảnh AFTER so sánh) bằng `tai-nguyen/scripts/video/can_giua_mat.py <vào> <ra> 1.0 0.42 1.3` (tách shot, cố định trục dọc, lọc trung vị trục ngang → không rung). Ảnh BEFORE có toạ độ nhãn vấn đề thì KHÔNG crop lại (15/11 VD7 v6).
+9. Phần kết quả/"Hello, new glow": chọn đoạn **mặt khách ở giữa khung, cân đối**; reframe/crop để mặt luôn ở giữa ở MỌI cảnh quay (hook, khách nói, after, ảnh AFTER so sánh) bằng `tai-nguyen/scripts/video/can_giua_mat.py <vào> <ra> 1.0 0.42 1.3` (tách shot, cố định trục dọc, lọc trung vị trục ngang → không rung). Ảnh BEFORE có toạ độ nhãn vấn đề thì KHÔNG crop lại (15/11 VD7 v6). **Căn cả chiều DỌC: tâm mặt ≈ 50% chiều cao khung (±5%)** – nguồn mặt ở cao thì tăng zoom (~1,5x) và crop cố định theo từng shot; không đẩy mặt lên cao để né chữ nền (23/11 QC-20261123-VD1 v2: "mặt bị đẩy lên cao quá").
 10. SPY clone: **clone TOÀN BỘ video gốc** theo thứ tự gốc, chỉ DỪNG hình để nói vấn đề / đã khắc phục rồi chạy tiếp; giữ chuyển động đoạn đầu full mặt (VD3 v3).
 
 **Đúng khách – đúng vấn đề**
@@ -34,6 +36,7 @@ Mục tiêu: lỗi sếp đã bắt **một lần thì không bao giờ lặp l�
 
 **Nội dung, chữ, tiếng**
 16. Bỏ sạch chữ nước ngoài (Hàn, Trung, Tây Ban Nha…) ở MỌI khung; không dùng "Sample result · Results may vary" (sếp bỏ 11/11).
+16b. **KHÔNG che chữ/logo đối thủ bằng inpaint/làm mờ khi vết mờ lộ ra** (trên mặt, trên áo, vùng lớn) – sếp 23/11 QC-20261123-VD3: "che mờ nhìn ảo ảo". Che bằng **thẻ chữ có nền** xám-trắng của MERAH (tiêu đề/kick đặt đúng chỗ chữ gốc, tag "MAXFILL · 1 SESSION / MERAH BEAUTY · MAKATI" dán lên chữ trên áo – `tag_nen.py` trong thư mục làm việc VD3). **Mũi tên/nét vẽ chỉ khuyết điểm của video gốc thì GIỮ** (đó là khuyết điểm như video gốc), đặt tag tên vấn đề cạnh mũi tên thay vì vẽ vòng khoanh chồng lên. Inpaint chỉ còn dùng cho chữ nhỏ trên nền phẳng ở rìa (tường, nền tối) và phải soi khung không thấy vệt.
 17. Voice Mely + caption phải khớp đúng vấn đề và thứ tự cảnh; sửa vấn đề thì sửa cả voice, nhãn, caption cột M.
 18. Kịch bản sếp đặt (vd "đã đẹp rồi? nhưng còn đẹp hơn" → cảnh đẹp → cảnh xấu + vấn đề → 3D collagen → so sánh) làm **đúng thứ tự**.
 

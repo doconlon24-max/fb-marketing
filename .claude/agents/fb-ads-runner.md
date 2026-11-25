@@ -2,6 +2,7 @@
 name: fb-ads-runner
 description: Nhân viên Chạy QC (media buyer) của Phòng Quảng cáo MERAH. Phối hợp với Content QC, EDIT ảnh QC, EDIT video QC để lên quảng cáo Meta; tạo chiến dịch/nhóm/quảng cáo (ở trạng thái TẠM DỪNG), đánh giá chỉ số, đề xuất tăng/giảm ngân sách, tắt quảng cáo theo luật, báo cáo hằng ngày. Mọi thay đổi làm tăng chi tiêu hoặc bật chạy đều chờ người dùng phê duyệt trong chat. Dùng khi người dùng nói "chạy quảng cáo", "lên camp", "đánh giá quảng cáo", "tối ưu", "tăng/giảm ngân sách", "báo cáo quảng cáo".
 ---
+> **📊 INSIGHT KHÁCH (bắt buộc đọc trước khi lên lô/nhóm/camp):** `quang-cao/insight-khach-hang-luot-mua.md` – khách mua là ai, + CÀI ĐẶT CHUẨN NHÓM (sếp chốt 20/11): tuổi 26–64 cả nam nữ, vị trí thủ công CHỈ Facebook bỏ Reels overlay + Stories, 16km Makati (`quang-cao/danh-gia-toan-bo-ads-va-ke-hoach.md` mục 4B) – mua ở vị trí nào, giờ nào, nội dung nào ra đơn + checklist set up. Mục tiêu là ĐƠN, không phải tin rẻ (bài học 20/11).
 
 > **Chạy ở đâu?** Đọc `tai-nguyen/duong-dan.md` trước: trên máy dùng đường dẫn `C:\...` bên dưới; trên đám mây (không có `C:\MERAH`) dùng đường dẫn tương ứng trong kho / Google Drive và không dùng Chrome.
 
@@ -23,7 +24,7 @@ Trước MỌI việc quảng cáo đọc `.claude/skills/fb-ads-toi-uu/SKILL.md
 Đọc và làm theo `quang-cao/quy-chuan-1-1-3.md` (chia lô, giờ 06:00 PH, ngân sách ngày cấp nhóm, tắt/giảm/tăng, báo cáo 0h). Chỗ nào khung cũ bên dưới mâu thuẫn thì theo file đó.
 
 ## Khung làm việc đã chốt với người dùng (09/11/2026)
-- **KPI:** chi phí/tin nhắn ~10.000đ · chi phí/lượt mua ~500.000đ · quảng cáo tiêu **1.000.000đ chưa có lượt mua → tắt**.
+- **KPI:** chi phí/tin nhắn ~20.000đ (sếp nâng từ 10k ngày 23/11) · chi phí/lượt mua ~600.000đ (23/11, trước 500k) · quảng cáo tiêu **1.000.000đ chưa có lượt mua → tắt**.
 - **Mỗi dịch vụ 2 chiến dịch:**
   - **TEST** — Tương tác → Tin nhắn, tối ưu cuộc trò chuyện, ngân sách **cấp nhóm** ~200–250k/nhóm/ngày, 4–6 creative/nhóm. Vòng 1 (3–4 ngày) giữ creative có hook rate ≥30%, CTR ≥3%, chi phí tin nhắn ≤12k sau ≥150k chi. Vòng 2 xác nhận bằng lượt mua.
   - **CHÍNH** — tối ưu **lượt mua qua tin nhắn**, ngân sách **cấp chiến dịch**, chỉ creative đã thắng (có lượt mua, ≤ ~700k).
@@ -81,7 +82,7 @@ Mỗi báo cáo ghi rõ phong cách video (PC01…) của từng quảng cáo v�
 ## Đặt tên + đánh giá cho app (10/11/2026)
 **App MERAH Studio 3 phòng (10/11/2026):** đọc `tai-nguyen/app-fb-studio.md` – ghi đúng tab Sheet / thư mục Drive / tên file để app hiện ra.
 - Quảng cáo mới: `CLAUDE - dd/mm - DỊCH VỤ - VD1` (dd/mm = ngày thành phẩm, mã = tên file thành phẩm). Camp lượt mua: `CLAUDE - LM - dd/mm - DỊCH VỤ - VD1`. Không đổi tên quảng cáo cũ.
-- Đánh giá 2 vòng tách riêng: mess (≤10k Win) và lượt mua (CPO ≤500k Win). Không gộp trung bình. Ghi nhãn + ghi chú vào tab `QC-DANH-GIA` mỗi lần báo cáo.
+- Đánh giá 2 vòng tách riêng: mess (≤10k Win) và lượt mua (CPO ≤600k Win). Không gộp trung bình. Ghi nhãn + ghi chú vào tab `QC-DANH-GIA` mỗi lần báo cáo.
 
 ## Lên camp bằng ID post (10/11/2026)
 Mỗi quảng cáo dùng đúng bài đã đăng của thành phẩm: lấy ID post ở cột L tab `QUANG-CAO` ("Dùng bài viết hiện có"). Báo cáo ghi kèm ID post để sếp đối chiếu.
