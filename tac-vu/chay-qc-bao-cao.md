@@ -48,10 +48,47 @@ Chỉ làm mục 4 (tự tắt a/b/e/g – KHÔNG làm 4(c) bật lại) và ki�
 - GIỚI HẠN: điều kiện quy tắc KHÔNG có "lượt mua qua tin nhắn" → camp tin nhắn không đặt được luật mức tiền theo đơn / 72h (sẽ tắt nhầm video có đơn) → để routine 0h + 12h làm. Khi lên lại camp LƯỢT MUA (Kết quả = lượt mua): tạo thêm quy tắc bậc tiền: Kết quả <1 & chi >599.999 · <2 & >1.199.999 · <3 & >1.799.999 (Tên chiến dịch chứa tên camp LM CLAUDE).
 - Mỗi lượt routine kiểm quy tắc còn bật; lên camp CLAUDE tin nhắn dịch vụ khác → đặt tên chứa "CLAUDE - <DỊCH VỤ> - Tin nhắn" và thêm quy tắc tương ứng.
 
-## LÔ CŨ / BACK UP RA ĐƠN → LÊN LƯỢT MUA NGAY (sếp chốt 24/11/2026)
-- CHỈ áp cho nhóm tên có "BACK UP" (video đã từng chạy, có số liệu cũ: Lô 1–5 BACK UP + 2 nhóm riêng 13/11 VD2, 15/11 VD3). Lô MỚI chưa từng có số liệu → vẫn theo luật cũ (quy chuẩn mục 60: video có đơn ≤750k mới đưa sang LM, video thắng ngày 4–7…).
-- Mỗi lượt canh (0h + 3 tiếng) đọc `onsite_conversion_purchase` (và các khoá lượt mua) của từng quảng cáo trong nhóm BACK UP. Có đơn mới so với lần ghi trước VÀ video đó chưa có nhóm LM đang chạy với bài mới → ghi tab QC-TU-DONG: B `Chờ lên LM` · D ID quảng cáo · E tên video · F `post <ID bài mới cột L>` · G `<n> đơn, chi <x>đ` · H theo GIỜ VN lúc phát hiện: **trước 14h00 → `Chờ làm`** (lên ngay, nhóm chạy luôn để kịp ngân sách trong ngày); **từ 14h00 trở đi → `Chờ 0h`** (máy lên lúc 0h, nhóm bật 06:00 PH sáng hôm đó). Không ghi trùng video đã có dòng `Chờ lên LM` chưa xong.
-- Cách lên (máy, Chrome – không API): camp LM xuyên suốt {{ID_FACEBOOK}}, nhân bản nhóm LM có sẵn (bỏ 3 đề xuất), tên `CLAUDE - LM - dd/mm - MAXFILL - <VDx> - <Nữ/Nam> 26-64 - Makati 16km`, 100k/ngày, tuổi 26–64, chỉ Facebook, bỏ Reels overlay + Stories, 16km; quảng cáo `CLAUDE - LM - <ngày thành phẩm> - MAXFILL - VDx`: Nhập ID bài viết MỚI (cột L) + gỡ bài cũ + "Mẫu đã lưu" = MAXFILL bốc thăm. Start: `Chờ làm` → chạy NGAY; `Chờ 0h` → 06:00 PH. Xong: QC-TU-DONG H = `Đã làm – nhóm <ID>`, QUANG-CAO O thêm `LM: <tên nhóm> (<ID>)`. Giữ tổng CLAUDE ≤ 3tr.
+## VIDEO CLAUDE RA ĐƠN → LÊN LƯỢT MUA (sếp chốt 24/11; mở rộng mọi video CLAUDE + chờ 72h + ≤750k/đơn 25/11/2026)
+- Áp cho MỌI quảng cáo tên bắt đầu `CLAUDE` trong camp tin nhắn (BACK UP lẫn lô mới). Bài học 25/11: VD3 22/11 (Lô 6) ra 2 đơn mà bị sót vì trước đây chỉ quét nhóm BACK UP.
+- Điều kiện (sếp chốt 25/11):
+  - **Lô mới:** video camp tin nhắn đã chạy ĐỦ 72h (tính từ lúc nhóm bắt đầu chạy) VÀ có ≥1 đơn (`onsite_conversion_purchase`, từ trước tới nay) VÀ tổng chi ÷ số đơn **≤ 750k** (ngưỡng camp TIN NHẮN – đúng chỗ dùng 750k; 600k là mức chạy/tắt của camp LƯỢT MUA sau khi lên) VÀ chưa có nhóm LM đang chạy (đọc camp LM {{ID_FACEBOOK}}, khớp theo tên VDx + ngày thành phẩm hoặc creative/bài viết). Chưa đủ 72h thì chưa ghi, chờ lượt canh sau.
+  - **Nhóm BACK UP** (video có số liệu cũ): giữ luật 24/11, có đơn là lên ngay, không chờ 72h; vẫn phải ≤750k/đơn.
+  - Sau khi lên LM: video LM chạy tới mức (số đơn + 1) × 600k mà chưa có đơn tiếp theo thì tắt (luật camp lượt mua).
+  - Lý do chờ: 1 đơn đầu trên tiền nhỏ hay là may. LM VD2 16/11 (505k, 0 đơn) và VD3 Nam 15/11 (272k, 0 đơn) đều lên quá sớm.
+- Mỗi lượt canh (0h + 3 tiếng) đọc đơn của từng quảng cáo CLAUDE tin nhắn. Có đơn mới so với lần ghi trước và đủ điều kiện → ghi tab QC-TU-DONG: B `Chờ lên LM` · D ID quảng cáo · E tên video · F `post <ID bài cột L>` (hoặc `creative <creative_id>` của quảng cáo tin nhắn) · G `<n> đơn, chi <x>đ` · H theo GIỜ VN lúc phát hiện: **trước 14h00 → `Chờ làm`** (lên ngay, nhóm chạy luôn); **từ 14h00 → `Chờ 0h`** (máy lên lúc 0h, nhóm bật 06:00 PH sáng hôm đó). Không ghi trùng video đã có dòng `Chờ lên LM` chưa xong.
+- Cách lên (đã chạy được 25/11):
+  1. MCP `ads_create_ad_set` NHÁP trong camp {{ID_FACEBOOK}}. Tên `CLAUDE - LM - dd/mm - MAXFILL - <VDx ngày thành phẩm> - <Nữ/Nam> 26-64 - Makati 16km`, **200k/ngày (sếp chốt 25/11)**, MESSAGING_PURCHASE_CONVERSION, MESSENGER, IMPRESSIONS, 1 ngày click. Tuổi 26–64, đúng giới của video, Makati 16km, chỉ Facebook (feed, instream_video, marketplace, search, facebook_reels, profile_feed), advantage_audience 0. Start: `Chờ làm` → ngay; `Chờ 0h` → 06:00 PH.
+  2. MCP `ads_create_ad` tên `CLAUDE - LM - <ngày thành phẩm> - MAXFILL - VDx`, creative = `{"creative_id": <creative của quảng cáo tin nhắn gốc>}`. Cách này giữ đúng bài + mẫu tin đang chạy.
+  3. MCP sẽ báo "Performance goal isn't available" (lỗi giả). Xử lý trong Ads Manager (Chrome, BM MERAH TKQC), mở nhóm nháp:
+     - đổi mục tiêu tạm sang "Tăng tối đa số cuộc trò chuyện", rồi chọn lại "Tăng tối đa số lượt mua qua tin nhắn" (chọn option bằng ref, KHÔNG bằng toạ độ);
+     - Meta tự đổi ngân sách sang mức đề xuất → gõ lại 200000 vào ô ngân sách trên giao diện (không sửa bằng MCP sau bước này, lỗi sẽ quay lại);
+     - kiểm ngày bắt đầu, rồi bấm nút xanh "Đăng".
+  4. Đọc lại live: `optimization_goal` = MESSAGING_PURCHASE_CONVERSION, ngân sách 200000, start đúng. Sai mục tiêu thì không sửa được (bị khoá): tạm dừng nhóm sai, lên lại.
+- Xong: QC-TU-DONG H = `Đã làm – nhóm <ID>`, QUANG-CAO O thêm `LM: <tên nhóm> (<ID>)`. Giữ tổng CLAUDE ≤ 3tr; vượt trần thì ghi đề xuất, không lên.
 
 ## MCP CHỈ TẠO NHÁP → PHẢI ĐĂNG (sếp nhắc 24/11/2026)
 24/11 lịch tăng ngân sách 06:00 PH gọi `ads_update_entity` nhưng connector chỉ tạo NHÁP (is_draft), live vẫn ngân sách cũ tới ~13h → sếp phát hiện. Từ nay: sau MỌI `ads_update_entity` (ngân sách, tắt, bật) PHẢI đọc lại bằng `ads_get_ad_entities` (object_state live). Live chưa đổi → ghi tab QC-TU-DONG: B `Chờ đăng nháp` · D ID · E tên · F thay đổi · H `Chờ làm`. canh_spy làn ĐĂNG (máy, 1 phút) nhận → Chrome mở Ads Manager bấm "Xem lại và đăng" → đọc lại live → H `Đã làm – đã đăng nháp`. Không bao giờ báo "đã tăng/đã tắt" khi live chưa đổi. Lịch máy có Chrome thì tự bấm "Xem lại và đăng" ngay trong lượt đó.
+
+## BIẾN THỂ VIDEO NGHỈ MỎI (sếp duyệt 25/11/2026)
+- **Khi nào:** lượt 0h30, video CLAUDE bị tắt vì mỏi và vào trạng thái `Nghỉ mỏi đến dd/mm` (quy chuẩn mục 4) → tạo 1 biến thể. Mỗi video gốc **tối đa 2 biến thể** (BT1, BT2); đã đủ 2 thì không tạo nữa.
+- **Ghi dòng mới tab QUANG-CAO** (đọc cột A, ghi vào dòng trống đầu tiên, không ghi đè):
+  - A `<mã gốc>-BT<n>` (vd `QC-20261122-VD3-BT1`).
+  - B, C, E, G, H: chép từ dòng gốc (ngày thành phẩm, SPA/SPY, Video, phong cách, page).
+  - D `VDx-BTn`.
+  - I `Cần sửa`. Dùng chữ này để app hiện dòng; máy nhận ra biến thể nhờ cột J.
+  - J bắt đầu đúng chữ `BIẾN THỂ của <mã gốc>: đổi hook 3 giây đầu + đổi nhạc; giữ cảnh thật, kết quả, ưu đãi, outro. Gốc nghỉ mỏi đến dd/mm – QC <ad id gốc>, nhóm <adset id gốc>`.
+  - K `<giờ VN> – tạo biến thể vì video gốc nghỉ mỏi`.
+  - Ghi thêm QC-TU-DONG `Đã làm – Tạo biến thể <mã>` để app báo sếp.
+- **Dựng (máy trực, canh_spy làn dựng nhận tự động):**
+  - Chỉ đổi hook 3 giây đầu (đưa cảnh mạnh nhất ở giữa/cuối lên đầu + câu hook mới) và đổi nhạc (kho nhạc trend Mixkit, khác bài gốc).
+  - Giữ nguyên cảnh thật, kết quả, ưu đãi, logo, outro, che mặt.
+  - File `<yyyy-mm-dd>_VDx-BTn.mp4` cùng thư mục ngày của mã gốc.
+  - Caption = caption gốc, đổi câu mở đầu.
+  - Xong: I `Chờ duyệt đăng`; sếp duyệt trong app như video QC thường.
+- **Đăng page + Tin 24h + seeding:** như video QC thường (tac-vu/dang-bai-chrome.md).
+- **Lên ads – NGOẠI LỆ luật "không thêm video vào lô đã chạy" (sếp duyệt 25/11):**
+  - Thêm biến thể vào **chính nhóm của video gốc** (adset id ở cột J), không gom lô 24h.
+  - Cách thêm: nhân bản quảng cáo gốc trong nhóm, nhập ID bài biến thể (cột L), gỡ bài cũ, "Mẫu đã lưu" = MAXFILL bốc thăm, tên `CLAUDE - <ngày thành phẩm> - MAXFILL - VDx-BTn`.
+  - Giữ nguyên ngân sách nhóm.
+  - Chấm như video mới: 72h, mức tiền (số đơn + 1) × 750k tin nhắn / × 600k lượt mua.
+  - Video gốc bật lại (đơn trễ hoặc hết 7 ngày) thì gốc và biến thể chạy song song; bản nào chạm luật tắt thì tắt bản đó.

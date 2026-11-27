@@ -31,7 +31,7 @@ Mục tiêu: lỗi sếp đã bắt **một lần thì không bao giờ lặp l�
 11. Xác định đúng cảnh **TRƯỚC (xấu, chưa làm)** và **SAU (đẹp)** – soi tóc, áo, ánh sáng, độ đầy má; không đặt ảnh khách chưa làm vào vị trí SAU (VD3 v4: áo đen xoã tóc là TRƯỚC). Không chắc thì hỏi qua HOI-SEP, không đoán.
 12. **Chỉ ghi đúng vấn đề khách thật sự có** – không bịa thêm cho đủ 4 nhãn (VD3: chỉ má hóp, rãnh cười sâu, mặt thiếu cân đối; VD7/VD8: khách KHÔNG có bọng mắt). Ít vấn đề thì để ít nhãn.
 13. Khoanh vấn đề trên **khung toàn mặt lúc xấu**, dừng hình và giữ các vòng khoanh cùng lúc.
-14. Cảnh so sánh cuối: **phải có đủ BEFORE rồi AFTER** (hoặc trên/dưới cùng lúc), nhãn đúng.
+14. Cảnh so sánh cuối: **phải có đủ BEFORE rồi AFTER** (hoặc trên/dưới cùng lúc), nhãn đúng. **Trong khung so sánh phải thấy TRỌN mặt before VÀ TRỌN mặt after cùng lúc** (2 tấm xếp TRÊN/DƯỚI, mỗi tấm cả mặt từ tóc tới cằm, căn mắt cùng cỡ) – KHÔNG dùng thanh trượt chia đôi dọc để mỗi bên chỉ còn nửa mặt (sếp 27/11 QC-20261126-VD5 v2). Mẫu: `code/so_sanh_full.py` trong thư mục làm việc VD5 (tấm 1080x840 ×2 + dải chữ trắng đáy 240).
 15. Giây đầu không được lỗi/khung chuyển cảnh nửa mặt lệch; hook sạch (VD2 v4).
 
 **Nội dung, chữ, tiếng**
@@ -40,6 +40,8 @@ Mục tiêu: lỗi sếp đã bắt **một lần thì không bao giờ lặp l�
 17. Voice Mely + caption phải khớp đúng vấn đề và thứ tự cảnh; sửa vấn đề thì sửa cả voice, nhãn, caption cột M.
 18. Kịch bản sếp đặt (vd "đã đẹp rồi? nhưng còn đẹp hơn" → cảnh đẹp → cảnh xấu + vấn đề → 3D collagen → so sánh) làm **đúng thứ tự**.
 
+21b. **Không đưa BÁC SĨ/nhân viên đối thủ (nhất là bác sĩ nam) vào khung** – kể cả cảnh bác sĩ chạm/nâng mặt khách ở after; chỉ giữ cảnh có riêng khách, thiếu thời lượng thì nối thêm shot khách khác của tư liệu (sếp 27/11 QC-20261126-VD2 v2). Ghi chú "tay chạm da" chỉ dùng khi tay không lộ mặt bác sĩ.
+24. **NHẠC phải nghe rõ, sôi động ngay từ giây 0** (sếp 27/11 VD2: "thêm nhạc cho hay vào"): chọn bài trend/dance trong `tai-nguyen/am-nhac/tham-my`, **cắt bỏ intro nhỏ** (đo RMS từng 2s, lấy từ đoạn ≥ -16 dB), âm lượng `nhac_vol` ≈ 0,32 trong cfg (builder build_nua3d đọc `C.get('nhac_vol')`), không để mặc định 0,2 với bài có intro -27 dB.
 21. **Cắt bỏ HẾT cảnh phẫu thuật** (mũ/áo phẫu thuật, dụng cụ, kim, da trầy/đỏ/chảy máu) – Meta dễ từ chối; thiếu cảnh thì bù đồ hoạ PC07. Không tự bỏ video vì lý do này: cắt cảnh rồi vẫn dựng (sếp 15/11, IG-DfqS09-hI_R).
 22. **Theo số liệu quảng cáo:** PC07 thắng (7–9k/tin), PC08 So sánh tốt (6,6k); PC09 Tạp chí (16k) và PC10 Đồng hồ (50k) THUA → không dựng PC09/PC10 cho video QC (15/11).
 
@@ -55,3 +57,5 @@ Mục tiêu: lỗi sếp đã bắt **một lần thì không bao giờ lặp l�
 2. Nếu luật rút ra là MỚI (chưa có ở mục B) → thêm vào mục B đúng nhóm, kèm (ngày, mã video). Trùng/mâu thuẫn luật cũ → sửa luật cũ cho đúng ý sếp mới nhất, không để 2 luật ngược nhau.
 3. Luật liên quan builder (thông số, chế độ cảnh) → cập nhật luôn `build_pc07*.py` / cấu hình mặc định để video sau tự đúng.
 4. Commit cùng lúc với bản sửa: `git pull --rebase --autostash` rồi push (không dùng `git stash -u`).
+
+- 27/11 (bài page 20261127-1901): sếp "Thêm nhạc" dù bản cũ đã có nhạc -14 LUFS + fade-in → nhạc phải nghe rõ ngay giây 0 (không fade-in), lấy đoạn sôi động nhất, ~-12 LUFS.

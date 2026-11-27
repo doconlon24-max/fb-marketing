@@ -371,12 +371,14 @@ def main():
             ma, i = r.get("A", "").strip(), r.get("I", "").strip()
             if not (ma.startswith("QC-") and "-VD" in ma):
                 continue
+            # 25/11 sếp duyệt: video NGHỈ MỎI → dòng mới '<mã gốc>-BTn', I='Cần sửa', J bắt đầu 'BIẾN THỂ' → làn dựng BIẾN THỂ
+            bt = r.get("J", "").strip().upper().startswith("BIẾN THỂ")
             if i.startswith("Cần sửa"):
-                sua.append((ma, "sua"))
+                sua.append((ma, "bt" if bt else "sua"))
             elif i == "Đang sửa" and re.search(r"(Cần|cần) dựng trên máy|không render được", (r.get("N", "") + r.get("K", ""))[-600:]):
-                sua.append((ma, "sua"))  # đám mây đã nhận nhưng ghi rõ phải dựng trên máy → nhận ngay
+                sua.append((ma, "bt" if bt else "sua"))  # đám mây đã nhận nhưng ghi rõ phải dựng trên máy → nhận ngay
             elif i == "Đang sửa" or (i.startswith("Đang sửa (máy") and khoa_cu(i.replace("Đang sửa", "Đang edit", 1), now)):
-                sua.append((ma, "sua_treo"))  # lượt khác (đám mây/máy) đã nhận – chỉ tiếp quản nếu kẹt quá 90 phút
+                sua.append((ma, "bt_treo" if bt else "sua_treo"))  # lượt khác (đám mây/máy) đã nhận – chỉ tiếp quản nếu kẹt quá 90 phút
     except Exception as e:
         log(f"không đọc được tab QUANG-CAO: {e}")
     # LÀN APP (15/11): bài fanpage 'Cần sửa' + câu trả lời HOI-SEP chưa xử lý → nhận ngay, không chờ lượt đám mây 15 phút
@@ -414,7 +416,12 @@ def main():
                 ma, k_ = r.get("A", "").strip(), r.get("K", "")
                 if re.fullmatch(r"\d{8}-\d{4}", ma) and r.get("I", "").strip() == "Đã duyệt" and not re.search(r"Đã hẹn giờ|Đã đăng \d", k_):
                     dang.append(("PAGE:" + ma, "dang"))
-            # 24/11: lô cũ BACK UP ra đơn → QC-TU-DONG 'Chờ lên LM' (H 'Chờ làm' = lên ngay; 'Chờ 0h' = chỉ nhận từ 0h–5h59 VN)
+                # 25/11 sếp: duyệt xong bao giờ cũng thiếu Tin 24h → bài ĐÃ ĐĂNG (≤ 1 ngày) mà K chưa có 'TIN 24H: đã đăng' thì gọi làn ĐĂNG đăng bù Tin
+                elif (re.fullmatch(r"\d{8}-\d{4}", ma) and r.get("I", "").strip() in ("Đã đăng", "Đã lên lịch")
+                      and re.search(r"Đã đăng \d", k_) and not re.search(r"TIN 24H: đã đăng", k_, re.I)
+                      and ma[:8] >= time.strftime("%Y%m%d", time.localtime(time.time() - 86400))):
+                    dang.append(("TIN:" + ma, "dang"))
+            # 24/11 (mở rộng 25/11: mọi video CLAUDE) ra đơn → QC-TU-DONG 'Chờ lên LM' (H 'Chờ làm' = lên ngay; 'Chờ 0h' = chỉ nhận từ 0h–5h59 VN)
             gio = int(time.strftime("%H"))
             for r in doc_tab(xlsx, "QC-TU-DONG")[1:]:
                 b_, h_, i_ = r.get("B", "").strip(), r.get("H", "").strip(), r.get("I", "").strip()
@@ -440,11 +447,11 @@ def main():
             continue  # 1 lượt tải code / phút
         if now - e["thay"] < cho * 60:
             continue  # laptop nhường máy trực
-        if t == "sua_treo" and now - e["thay"] < 90 * 60:
+        if t in ("sua_treo", "bt_treo") and now - e["thay"] < 90 * 60:
             continue  # "Đang sửa" của lượt khác: chờ 90 phút mới coi là kẹt
         if e["goi"] and now - e["goi"] < {"tai": 30, "tai_code": 20, "page": 40, "hoi": 40, "quet": 30, "dang": 80}.get(t, 120) * 60:
             continue  # đã gọi Claude cho dòng này gần đây
-        if t in ("dung", "sua", "sua_treo") and sum(1 for _, x in can if x in ("dung", "sua", "sua_treo")) >= len(lan_ranh) * TOI_DA[a.may]:
+        if t in ("dung", "sua", "sua_treo", "bt", "bt_treo") and sum(1 for _, x in can if x in ("dung", "sua", "sua_treo", "bt", "bt_treo")) >= len(lan_ranh) * TOI_DA[a.may]:
             continue  # mỗi làn rảnh nhận 1 video, còn lại lượt sau
         can.append((k, t))
     json.dump(st, open(STATE, "w", encoding="utf-8"), ensure_ascii=False)
@@ -466,7 +473,7 @@ def main():
     nhan = []
     for k, t in can:
         ok = True
-        if t in ("sua", "sua_treo"):
+        if t in ("sua", "sua_treo", "bt", "bt_treo"):
             ok = gianh("QUANG-CAO", "A", k, "I", r"^(Cần sửa|Đang sửa)", f"Đang sửa (máy {may} {gio_vn()})")
         elif t == "dung":
             ok = gianh("SPY-ADS", "J", k, "I", r"^(Đã tải về SPY|Sếp cho dựng|Sếp yêu cầu|Đang edit)", f"Đang edit (máy {may} {gio_vn()})")
@@ -521,10 +528,18 @@ def main():
             f"luồng DỰNG của máy sẽ tự nhận video ở phút kế tiếp. Đóng tab Chrome đã mở. {chung}"))
 
     # mỗi video 1 làn dựng riêng, chạy song song (video độc lập nhau)
-    video = [(k, "sua" if t == "sua_treo" else t) for k, t in nhan if t in ("sua", "sua_treo", "dung")]
+    video = [(k, {"sua_treo": "sua", "bt_treo": "bt"}.get(t, t)) for k, t in nhan if t in ("sua", "sua_treo", "dung", "bt", "bt_treo")]
     for (k, t), lan in zip(video, lan_ranh):
-        log(f"gọi Claude {'SỬA' if t == 'sua' else 'DỰNG'} ({lan}): {k}")
-        if t == "sua":
+        log(f"gọi Claude {'SỬA' if t == 'sua' else 'BIẾN THỂ' if t == 'bt' else 'DỰNG'} ({lan}): {k}")
+        if t == "bt":
+            p = (f"Canh việc (máy {may}, làn {lan}) – DỰNG BIẾN THỂ video quảng cáo {k} (tab QUANG-CAO; cột J = 'BIẾN THỂ của <mã gốc>: …'). "
+                 f"Làm ĐÚNG mục 'BIẾN THỂ VIDEO NGHỈ MỎI' trong tac-vu/chay-qc-bao-cao.md. Dòng đã được giành: I = 'Đang sửa (máy {may} …)'; thêm dòng cột N '<giờ> – Video – đã tiếp nhận biến thể'. "
+                 f"Tải video gốc + tư liệu gốc của mã gốc (cột F/K dòng gốc), dựng PC07 HyperFrames: CHỈ đổi hook 3 giây đầu (cảnh mạnh nhất giữa/cuối video đưa lên đầu + câu hook mới) và đổi nhạc (kho nhạc trend Mixkit, khác bài gốc); "
+                 f"GIỮ cảnh thật, kết quả, ưu đãi, logo, outro, che mặt như bản gốc. kiem_tra_muot, soi mọi khung. File: THÀNH PHẨM QUẢNG CÁO/<thư mục ngày của mã gốc>/<yyyy-mm-dd>_VDx-BTn.mp4, bản xem nhẹ tao_ban_xem.py. "
+                 f"Ghi dòng {k}: F link Drive, M caption (lấy caption gốc, đổi câu mở đầu), H = page của dòng gốc, I = 'Chờ duyệt đăng', N '<giờ> – Video – biến thể xong: <đổi hook gì, nhạc gì> – chờ Sếp duyệt'. "
+                 f"Không làm được thì I = 'Cần sửa' + lý do cột K. Dùng thư mục làm việc riêng tên theo mã {k}. "
+                 f"TRƯỚC khi dựng đọc skill .claude/skills/merah-video-qc-bai-hoc (SKILL.md + bai-hoc.md) và tự soát mục B trên bản render. ")
+        elif t == "sua":
             p = (f"Canh việc (máy {may}, làn {lan}) – SỬA video quảng cáo {k} theo yêu cầu Sếp (tab QUANG-CAO, cột J = yêu cầu, cột N/K = lịch sử). "
                  f"Dòng đã được giành: I = 'Đang sửa (máy {may} …)'. Thêm 1 dòng cột N '<giờ> – Video – đã tiếp nhận', "
                  f"tải bản cũ + tư liệu gốc, sửa ĐÚNG yêu cầu cột J (xem ảnh khoanh lỗi nếu có link), PC07 HyperFrames, kiem_tra_muot, GIỮ NGUYÊN mã/tên file/thư mục/dòng Sheet "
@@ -545,10 +560,11 @@ def main():
     if dg:
         log("gọi Claude ĐĂNG (Chrome): " + ", ".join(dg))
         tach_roi(a.may, "dang", (
-            nap_chrome + f"Canh việc (máy {may}) – làn ĐĂNG. Sếp vừa duyệt: {', '.join(dg)} (QC:<mã> = dòng tab QUANG-CAO, PAGE:<mã> = bài tab đầu). "
+            nap_chrome + f"Canh việc (máy {may}) – làn ĐĂNG. Sếp vừa duyệt: {', '.join(dg)} (QC:<mã> = dòng tab QUANG-CAO, PAGE:<mã> = bài tab đầu, TIN:<mã> = bài tab đầu ĐÃ ĐĂNG nhưng CHƯA có Tin 24h → chỉ đăng bù Tin). "
+            f"BẮT BUỘC Tin 24h cho MỌI bài page/QC vừa đăng, KHÔNG được bỏ (sếp nhắc 25/11): đăng MỖI ẢNH của bài thành 1 tin (bài 3 ảnh = 3 tin), video = 1 tin, trên ĐỦ các page đã đăng; ảnh tin làm bản 9:16 1080x1920 riêng (tai-nguyen/scripts/anh/anh_page_don_gian.py --ti-le 9:16) để không bị cắt; xong ghi K 'TIN 24H: đã đăng dd/mm HH:MM (n page, m tin)' – thiếu dòng này máy sẽ gọi lại. "
             f"Làm NGAY theo tac-vu/dang-bai-chrome.md: chọn Chrome máy này bằng select_browser {CHROME[a.may]}; giờ đăng QC đọc cột P "
             f"('Đăng ngay' → đăng luôn; 'Hẹn: yyyy-mm-dd HH:MM (giờ VN)' → LÊN LỊCH trên Business Suite đúng giờ đó, I = 'Đã lên lịch'); bài page theo B/C (giờ PH). "
-            f"Rồi Tin 24h, seeding, lên ads theo luật gom lô (mục 7). LM:<mã> = dòng QC-TU-DONG 'Chờ lên LM' → lên nhóm Lượt mua theo mục 'LÔ CŨ / BACK UP RA ĐƠN' cuối file. NHAP:<mã> = dòng QC-TU-DONG 'Chờ đăng nháp' → mở Ads Manager (act={{ID_TK_QUANG_CAO}}), bấm 'Xem lại và đăng', chỉ đăng các nháp nhóm/quảng cáo tên CLAUDE, rồi đọc lại ngân sách/trạng thái live bằng connector Meta Ads, ghi H = 'Đã làm – đã đăng nháp'. TUYỆT ĐỐI không dùng fb_api/Graph API/token. Ghi Sheet để app hiện; đóng tab Chrome, chuyển FB về tài khoản cá nhân. "
+            f"Rồi Tin 24h, seeding, lên ads theo luật gom lô (mục 7). LM:<mã> = dòng QC-TU-DONG 'Chờ lên LM' → lên nhóm Lượt mua theo mục 'VIDEO CLAUDE RA ĐƠN → LÊN LƯỢT MUA' cuối file (200k/ngày, mẹo đổi mục tiêu). NHAP:<mã> = dòng QC-TU-DONG 'Chờ đăng nháp' → mở Ads Manager (act={{ID_TK_QUANG_CAO}}), bấm 'Xem lại và đăng', chỉ đăng các nháp nhóm/quảng cáo tên CLAUDE, rồi đọc lại ngân sách/trạng thái live bằng connector Meta Ads, ghi H = 'Đã làm – đã đăng nháp'. TUYỆT ĐỐI không dùng fb_api/Graph API/token. Ghi Sheet để app hiện; đóng tab Chrome, chuyển FB về tài khoản cá nhân. "
             f"Trả lời ngắn gọn bằng tiếng Việt."))
 
     qp = [k for k, t in nhan if t == "quet"]

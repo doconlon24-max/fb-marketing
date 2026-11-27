@@ -116,6 +116,7 @@ def main():
     ap.add_argument("--che", default="")
     ap.add_argument("--zoom", default="", help="vd '1.0,1.1,1.0' – phóng mỗi ảnh trong khung")
     ap.add_argument("--khung-tron", action="store_true", help="tự vẽ khung bo góc + viền bạc + bóng, ảnh nằm GỌN trong khung (bài nhiều khung ảnh feedback – sếp chê khung AI lệch 22/11)")
+    ap.add_argument("--logo", type=float, default=0.30, help="bề ngang logo / bề ngang ảnh (khung đã có chữ sát đỉnh thì giảm, vd 0.17)")
     ap.add_argument("--may", type=float, default=0, help="mây mờ trắng ở mép trên/dưới ảnh, tỉ lệ chiều cao ảnh (vd 0.18) – sếp thích 22/11")
     a = ap.parse_args()
     che = {}
@@ -158,9 +159,9 @@ def main():
     # logo: giữa phía trên, trong khoảng trống trên tiêu đề
     top = min(b[0][1] for b in boxes)
     L = logo_bac()
-    lw = int(out.width * 0.30)
+    lw = int(out.width * a.logo)
     L = L.resize((lw, int(L.height * lw / L.width)), Image.LANCZOS)
-    ly = int(out.height * 0.022)
+    ly = int(out.height * (0.022 if a.logo >= 0.25 else 0.008))
     out.paste(L, ((out.width - lw) // 2, ly), L)
     W = 1080
     out = out.resize((W, int(out.height * W / out.width)), Image.LANCZOS)
