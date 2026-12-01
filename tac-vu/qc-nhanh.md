@@ -9,7 +9,7 @@ Sếp yêu cầu: **có tư liệu (quảng cáo HOẶC đăng page) là làm ng
 1. Google Drive `search_files`: file trong `TƯ LIỆU QUẢNG CÁO/SPA/<ngày>/` hoặc `TƯ LIỆU QUẢNG CÁO/SPY/<ngày>/` (SPA id `{{ID_DRIVE}}`, SPY id `{{ID_DRIVE}}` – liệt kê thư mục ngày rồi file bên trong) có `modifiedTime` sau mốc đã xử lý trong `trang-thai/quang-cao/` (chưa có file trạng thái cho thư mục ngày đó = mới).
 2. Sheet `{{ID_DRIVE}}`: tab `HOI-SEP` dòng phòng "Quản trị QC" có cột E mà F chưa `Đã xử lý`; tab `QUANG-CAO` dòng I = `Đã duyệt` mà L trống, hoặc I = `Cần sửa`.
    **Tab đầu (bài page)**: dòng I = `Cần sửa` (yêu cầu sửa của Sếp) – BẮT BUỘC kiểm tra mỗi lượt. Tab `HOI-SEP` mọi phòng (cả Quản trị page) có E mà F chưa `Đã xử lý`.
-2b. Drive `TƯ LIỆU ĐĂNG BÀI/<d-m-yyyy>/` (id `{{ID_DRIVE}}`): thư mục ngày có file mới mà chưa có `trang-thai/tu-lieu/<ngày>.json` (hoặc có file mới hơn mốc trong đó).
+2b. Drive `TƯ LIỆU ĐĂNG BÀI/<d-m-yyyy>/` (id `{{ID_DRIVE}}`): thư mục ngày có file mới mà chưa có `trang-thai/tu-lieu/<ngày>.json` (hoặc có file thô – không tính `_*`, NOTE.txt – có modifiedTime mới hơn `xu_ly_luc` trong đó = lô mới → làm bài mới theo quet-tu-lieu-dam-may.md PHẦN 1 bước 2; so bằng GIỜ, không so tiền tố tên file – lỗi 29/11).
 3. `trang-thai/quang-cao/<ngày>.json` (sau `git pull`): còn video dở dang và `ket_thuc` = true (hoặc cũ > 30 phút).
 Không có gì → trả lời "QC nhanh: không có việc." và DỪNG ngay.
 

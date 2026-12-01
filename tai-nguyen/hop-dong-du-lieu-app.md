@@ -124,3 +124,8 @@ Cột TRẠNG THÁI (tab bài fanpage cột I, QUANG-CAO cột I) CHỈ được
 - Đăng/hẹn giờ xong phải đổi ngay cột TRẠNG THÁI (`Đã lên lịch` / `Đã đăng`), không chỉ ghi vào Nhật ký. App tự chuyển bài `Đã lên lịch` sang `Đã đăng` khi đã qua giờ hẹn 2 tiếng.
 - Chữ lạ không có trong bảng: app BỎ QUA dòng đó (không hiện), nên nhân viên ghi sai chữ = sếp không thấy bài.
 - Ngày (cột B, yyyy-mm-dd) và giờ PH (cột C, HH:MM) là lịch đăng thật; sếp dời ngày trong app thì app sửa B–D, nhân viên đăng đúng theo đó.
+
+## Duyệt theo yêu cầu + kiểm tra vòng đời bài (sếp dặn 28/11/2026)
+- Thẻ bài chờ duyệt có nút **🕒 Duyệt theo yêu cầu**: ⚡ Đăng ngay (B/C = giờ PH lúc bấm, lịch sử ghi "ĐĂNG NGAY") hoặc chọn mốc giờ (ghi B:D trước, rồi mới I = Đã duyệt). Làn đăng đọc B/C: đã qua = đăng ngay, tương lai = hẹn giờ.
+- Bài ĐĂNG NGAY chưa lên page trong 3h → app hiện "Đang đăng ngay", KHÔNG báo quá giờ/Dời ngày (`dangNgay(p)`).
+- **Sửa app phần duyệt/đăng: phải đi hết vòng đời** Chờ duyệt → Đã duyệt → máy đang đăng → Đã lên lịch/Đã đăng → Tin 24h, xem mỗi bước app hiện gì; đối chiếu `canh_spy.py` + `tac-vu/dang-bai-chrome.md`; chạy `kiem_tra_app.py`; mở app thật xem thẻ bài; sau khi sếp bấm thì theo dõi tới khi bài lên page.

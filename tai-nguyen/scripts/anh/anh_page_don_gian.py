@@ -74,7 +74,7 @@ def main():
     ap.add_argument("--x-tam", type=float, default=0.5, help="tâm ngang khối chữ theo tỉ lệ bề ngang")
     ap.add_argument("--co", type=float, default=1.0, help="hệ số cỡ chữ tiêu đề")
     ap.add_argument("--che", default="")
-    ap.add_argument("--sticker", default="sticker_nguoi_tuyet.png", help="file sticker che mặt trong thư mục anh/ (vd sticker_tim_mu_noel.png – tim đội mũ Noel, sếp chọn 27/11)")
+    ap.add_argument("--sticker", default="sticker_che_mat.png", help="file sticker che mặt trong thư mục anh/ – MẶC ĐỊNH sticker_che_mat.png = tim 2D trắng bạc đội mũ Noel, chuông vàng (sếp chọn 29/11)")
     ap.add_argument("--chu-sau", default="", help="CHỮ TO ĐẶT SAU NGƯỜI (người đè lên chữ), dòng cách bằng |; dòng bắt đầu bằng ~ = in nghiêng vàng")
     ap.add_argument("--mat-na", default="", help="mặt nạ người (trắng = người, cùng cỡ ảnh gốc) – bắt buộc khi dùng --chu-sau")
     ap.add_argument("--dong-duoi", default="", help="câu phụ ở ĐÁY ảnh, đè trước người (Bodoni, đoạn sau ~ nghiêng màu đối)")

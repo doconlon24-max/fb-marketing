@@ -1,7 +1,7 @@
 import cv2, numpy as np, subprocess, json, sys
 S=sys.argv[1]; W,H=848,464; SC=2  # render at 2x for sharper sticker
 WO,HO=W*SC,H*SC
-st=cv2.imread(r"C:\MERAH\he-thong\tai-nguyen\scripts\anh\sticker_tim_mu_noel.png",cv2.IMREAD_UNCHANGED)
+st=cv2.imread(r"C:\MERAH\he-thong\tai-nguyen\scripts\anh\sticker_che_mat.png",cv2.IMREAD_UNCHANGED)
 M=json.load(open(S+"/mat_video.json"))
 add=json.load(open(S+"/them.json")) if len(sys.argv)>2 else {}
 p=subprocess.Popen(["ffmpeg","-v","error","-i",S+"/goc/video-1.mp4","-vf",f"scale={WO}:{HO}:flags=lanczos","-f","rawvideo","-pix_fmt","bgr24","-"],stdout=subprocess.PIPE)

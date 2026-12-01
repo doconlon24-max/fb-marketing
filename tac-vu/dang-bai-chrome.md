@@ -43,8 +43,8 @@ Cách lên (không API): MCP `ads_create_ad_set` / `ads_create_ad` tạo NHÁP t
 ## VIDEO CLAUDE RA ĐƠN → LÊN LƯỢT MUA (sếp chốt 24/11; mở rộng mọi video CLAUDE + chờ 72h + ≤750k/đơn 25/11/2026)
 - Áp cho MỌI quảng cáo tên bắt đầu `CLAUDE` trong camp tin nhắn (BACK UP lẫn lô mới). Bài học 25/11: VD3 22/11 (Lô 6) ra 2 đơn mà bị sót vì trước đây chỉ quét nhóm BACK UP.
 - Điều kiện (sếp chốt 25/11):
-  - **Lô mới:** video camp tin nhắn đã chạy ĐỦ 72h (tính từ lúc nhóm bắt đầu chạy) VÀ có ≥1 đơn (`onsite_conversion_purchase`, từ trước tới nay) VÀ tổng chi ÷ số đơn **≤ 750k** (ngưỡng camp TIN NHẮN – đúng chỗ dùng 750k; 600k là mức chạy/tắt của camp LƯỢT MUA sau khi lên) VÀ chưa có nhóm LM đang chạy (đọc camp LM {{ID_FACEBOOK}}, khớp theo tên VDx + ngày thành phẩm hoặc creative/bài viết). Chưa đủ 72h thì chưa ghi, chờ lượt canh sau.
-  - **Nhóm BACK UP** (video có số liệu cũ): giữ luật 24/11, có đơn là lên ngay, không chờ 72h; vẫn phải ≤750k/đơn.
+  - **Lô mới:** video camp tin nhắn đã chạy ĐỦ 72h (tính từ lúc nhóm bắt đầu chạy) VÀ có ≥1 đơn (`onsite_conversion_purchase`, từ trước tới nay) VÀ tổng chi ÷ số đơn **≤ 750k** (ngưỡng camp TIN NHẮN – đúng chỗ dùng 750k; 600k là mức chạy/tắt của camp LƯỢT MUA sau khi lên) VÀ **giá tin (`cost_per_action_type:onsite_conversion.messaging_conversation_started_7d`, từ trước tới nay) ≤ 20k** (sếp chốt 28/11 – LM VD5 14/11 giá tin 24,6k ra 1 đơn chỉ là may; giá tin cao = khách chưa thật sự quan tâm) VÀ chưa có nhóm LM đang chạy (đọc camp LM {{ID_FACEBOOK}}, khớp theo tên VDx + ngày thành phẩm hoặc creative/bài viết). Chưa đủ 72h thì chưa ghi, chờ lượt canh sau.
+  - **Nhóm BACK UP** (sếp chốt 28/11, thay luật 24/11): lên LM theo ĐÚNG luật lô mới ở trên (đủ 72h + có đơn + ≤750k/đơn + giá tin ≤20k), xét ĐỒNG LOẠT mọi video đủ điều kiện mỗi lượt 0h.
   - Sau khi lên LM: video LM chạy tới mức (số đơn + 1) × 600k mà chưa có đơn tiếp theo thì tắt (luật camp lượt mua).
   - Lý do chờ: 1 đơn đầu trên tiền nhỏ hay là may. LM VD2 16/11 (505k, 0 đơn) và VD3 Nam 15/11 (272k, 0 đơn) đều lên quá sớm.
 - Mỗi lượt canh (0h + 3 tiếng) đọc đơn của từng quảng cáo CLAUDE tin nhắn. Có đơn mới so với lần ghi trước và đủ điều kiện → ghi tab QC-TU-DONG: B `Chờ lên LM` · D ID quảng cáo · E tên video · F `post <ID bài cột L>` (hoặc `creative <creative_id>` của quảng cáo tin nhắn) · G `<n> đơn, chi <x>đ` · H theo GIỜ VN lúc phát hiện: **trước 14h00 → `Chờ làm`** (lên ngay, nhóm chạy luôn); **từ 14h00 → `Chờ 0h`** (máy lên lúc 0h, nhóm bật 06:00 PH sáng hôm đó). Không ghi trùng video đã có dòng `Chờ lên LM` chưa xong.
@@ -67,3 +67,18 @@ Cách lên (không API): MCP `ads_create_ad_set` / `ads_create_ad` tạo NHÁP t
 ## Bài học 27/11 (Tin 24h cho video QC)
 - Tin video Facebook tối đa **30 giây** (Business Suite báo "Thu ngắn thời lượng video"). Video QC 45–48s → làm bản tin 29,5s bằng ffmpeg: 20s đầu (hook) + 9,5s cuối (ưu đãi + CTA), afade 0,3s ở chỗ nối. Nhiều video thì thêm từng file vào cùng 1 lần tạo tin (mỗi file = 1 tin, mỗi lần file_upload <10MB).
 - file_upload chỉ nhận file trong thư mục làm việc (C:\MERAH\he-thong\...), không nhận %TEMP%.
+
+## Bài học 27/11 tối (bài 20261127-1901, reel hẹn 28/11 19:00 PH)
+- reels_composer chọn "Lên lịch" (múi Asia/Jakarta = giờ VN), hộp báo "Đã lên lịch… 28 Tháng 11" NHƯNG thước phim lên page NGAY (tab Đã lên lịch trống, timeline hiện "4 phút"). Lần sau hẹn giờ reel: làm 1 page trước, kiểm timeline/tab "Đã lên lịch" rồi mới làm 9 page còn lại; sai thì dùng composer bài thường (`/latest/composer/`, gắn video) để hẹn giờ.
+- Caption dán lúc tạo thước phim chỉ giữ ở page đầu; 9 page sau mất → sửa bằng link `business_content_id` (bấm ô Văn bản → paste DataTransfer → bấm "Đăng"). Lấy ID: danh sách Đã đăng → bấm tiêu đề dòng đầu → `content_id` trên URL.
+- file_upload tính tổng dung lượng cả browser_batch (≤10,4MB) → mỗi batch chỉ 1 lần tải video 8MB.
+
+## Bài học 28/11 (bài ảnh 20261128-1900 đăng ngay + 1901 hẹn giờ)
+- Composer bài ảnh có công tắc "Chia sẻ lên tin trên Facebook" BẬT SẴN → bài đăng tự share lên tin (ảnh 1:1). Vẫn đăng Tin 9:16 riêng như luật; công tắc này bấm bằng click/JS không tắt được, để nguyên.
+- Hẹn giờ bài ảnh: bật input aria-label "Đặt ngày và giờ" → JS focus input aria-label "giờ" → phím "1 8" → focus "phút" → phím "0 0" → blur, kiểm text khung giờ = HH:MM rồi bấm "Lên lịch", chờ chữ "Đã lên lịch đăng bài viết". Giờ trong composer + danh sách = GIỜ VN (múi trình duyệt GMT+7) → 19:00 PH nhập 18:00. Bài ảnh hẹn giờ KHÔNG bị lên sớm như thước phim (kiểm tab Đã lên lịch).
+- Ref input file sau `find` thường lặp lại theo page (ref_242/248/236; story_composer ref_149) → mỗi page vẫn gọi `find` rồi file_upload trong cùng batch.
+
+## Bài học 29/11 (bài ảnh 20261129-1901 đăng ngay 10 page)
+- Trong `browser_batch`, `localStorage.getItem` trả về null → ô caption bị dán chữ "null". Caption phải nhúng thẳng trong JS (template literal), kiểm `innerText` bắt đầu đúng câu đầu + độ dài khớp rồi mới bấm "Đăng".
+- Xoá nội dung ô caption bằng execCommand('selectAll'/'delete') làm composer vỡ giao diện (ô Văn bản biến mất) → tải lại trang làm từ đầu. Lỡ dính chữ thừa: đặt con trỏ đầu ô bằng Range rồi bấm phím Delete.
+- Ref input file composer đổi theo page (ref_242/248/236) – luôn đọc ref từ `find` trước khi file_upload; story_composer luôn ref_149, tải 3 ảnh TIN 1 lần → 3 tin/page.

@@ -60,6 +60,16 @@ def tai_sheet():
     return os.path.join(d, fs[0])
 
 
+def hen_qua(k_):
+    """28/11: bài 'Đã lên lịch' (K 'Đã hẹn giờ dd/mm HH:MM' giờ VN) đã qua giờ ≥5 phút → làn ĐĂNG kiểm bài lên page, đổi I=Đã đăng, đăng Tin 24h."""
+    m = re.search(r"Đã hẹn giờ (\d{1,2})/(\d{1,2}) (\d{1,2}):(\d{2})", k_ or "")
+    if not m:
+        return False
+    d, mo, h, mi = map(int, m.groups())
+    t = time.mktime((time.localtime().tm_year, mo, d, h, mi, 0, 0, 0, -1))
+    return time.time() - t >= 300
+
+
 def doc_tab(path, tab):
     """Đọc 1 tab xlsx bằng thư viện chuẩn (không cần openpyxl). Trả list hàng, mỗi hàng là dict cột->chuỗi."""
     z = zipfile.ZipFile(path)
@@ -129,8 +139,8 @@ def khoa_cu(i, now):
     return now - ts > 3 * 3600
 
 
-HAN = {"tai": 40, "dung": 65, "app": 45, "quet": 30, "dang": 80}         # phút: khoá luồng quá hạn coi như treo (máy tắt giữa chừng)
-GIOI_HAN = {"tai": 35, "dung": 60, "app": 40, "quet": 25, "dang": 75}    # phút: thời gian tối đa 1 lượt Claude (1 video ~10–15 phút)
+HAN = {"tai": 40, "dung": 65, "app": 45, "quet": 30, "dang": 80, "bl": 35}         # phút: khoá luồng quá hạn coi như treo (máy tắt giữa chừng)
+GIOI_HAN = {"tai": 35, "dung": 60, "app": 40, "quet": 25, "dang": 75, "bl": 30}    # phút: thời gian tối đa 1 lượt Claude (1 video ~10–15 phút)
 
 
 def _loai(luong):
@@ -199,7 +209,7 @@ def chay_claude(may, luong, tep):
         env = dict(os.environ, **({"RCLONE_CONFIG": c} if c else {}))
         # 20/11 GỐC LỖI CHROME: biến CLAUDE_CODE_OAUTH_TOKEN (setup-token) chỉ có quyền user:inference → "Claude in Chrome Disabled".
         # Làn cần Chrome (tải/quét) bỏ biến này để dùng đăng nhập claude.ai lưu trên máy (đủ quyền); lỗi đăng nhập thì chạy lại bằng token.
-        can_chrome = _loai(luong) in ("tai", "quet", "dang")
+        can_chrome = _loai(luong) in ("tai", "quet", "dang", "bl")
         envs = ([{k: v for k, v in env.items() if k != "CLAUDE_CODE_OAUTH_TOKEN"}] if can_chrome and env.get("CLAUDE_CODE_OAUTH_TOKEN") else []) + [env]
         for e_ in envs:
             r = subprocess.run([cl, "-p", "--chrome", "--permission-mode", "auto"], input=prompt,  # lệnh qua STDIN, không qua cmd.exe
@@ -297,18 +307,7 @@ def main():
                 sheet_api.set_("MAY-TRUC!B%d:C%d" % ((2, 2) if a.may == "truc" else (3, 3)), [[int(time.time()), gio_vn()]])
         except Exception as e:
             log(f"ghi nhịp sống lỗi: {e}")
-    # KIỂM DUYỆT BÌNH LUẬN (16/11): máy trực, 10 phút/lần, chạy tách rời (quét không tốn token; AI chỉ gọi khi có bình luận mới)
-    bl = os.path.join(TMP, "kiem_duyet_bl.lock")
-    if not a.thu and a.may == "truc" and (not os.path.exists(bl) or time.time() - os.path.getmtime(bl) > 600):
-        open(bl, "w").write(str(time.time()))
-        py = sys.executable
-        if py.lower().endswith("python.exe") and os.path.exists(py[:-10] + "pythonw.exe"):
-            py = py[:-10] + "pythonw.exe"
-        try:
-            subprocess.Popen([py, os.path.join(os.path.dirname(os.path.abspath(__file__)), "kiem_duyet_bl.py"), "chay"], cwd=KHO, close_fds=True,
-                             creationflags=0x00000008 | 0x00000200 | 0x08000000)
-        except OSError as e:
-            log(f"kiểm duyệt bình luận: không chạy được ({e})")
+    # KIỂM DUYỆT BÌNH LUẬN: kiem_duyet_bl.py (API) chết theo token 23/11 → 28/11 thay bằng làn "bl" qua Chrome (bên dưới)
     cho = a.cho if a.cho is not None else (0 if a.may == "truc" else 3)
     lan_dung = ["dung%d" % n for n in range(1, SO_LAN[a.may] + 1)]
     lan_ranh = [l for l in lan_dung if not ban(l)]
@@ -418,7 +417,7 @@ def main():
                     dang.append(("PAGE:" + ma, "dang"))
                 # 25/11 sếp: duyệt xong bao giờ cũng thiếu Tin 24h → bài ĐÃ ĐĂNG (≤ 1 ngày) mà K chưa có 'TIN 24H: đã đăng' thì gọi làn ĐĂNG đăng bù Tin
                 elif (re.fullmatch(r"\d{8}-\d{4}", ma) and r.get("I", "").strip() in ("Đã đăng", "Đã lên lịch")
-                      and re.search(r"Đã đăng \d", k_) and not re.search(r"TIN 24H: đã đăng", k_, re.I)
+                      and (re.search(r"Đã đăng \d", k_) or hen_qua(k_)) and not re.search(r"TIN 24H: đã đăng", k_, re.I)
                       and ma[:8] >= time.strftime("%Y%m%d", time.localtime(time.time() - 86400))):
                     dang.append(("TIN:" + ma, "dang"))
             # 24/11 (mở rộng 25/11: mọi video CLAUDE) ra đơn → QC-TU-DONG 'Chờ lên LM' (H 'Chờ làm' = lên ngay; 'Chờ 0h' = chỉ nhận từ 0h–5h59 VN)
@@ -456,10 +455,24 @@ def main():
         can.append((k, t))
     json.dump(st, open(STATE, "w", encoding="utf-8"), ensure_ascii=False)
 
+    # KIỂM DUYỆT BÌNH LUẬN QUA CHROME (28/11 sếp chốt, tac-vu/kiem-duyet-bl-chrome.md): máy trực, 30 phút/lần;
+    # sếp bấm Xoá/Chặn/Giữ trong app (BINH-LUAN I 'Sếp: …') → nhận ngay. Nhường làn ĐĂNG (cùng Chrome).
+    chay_bl = False
+    if a.may == "truc" and not ban("bl") and not ban("dang") and not any(t == "dang" for _, t in can):
+        mk_bl = os.path.join(TMP, "bl_chrome_lan_cuoi")
+        try:
+            co_lenh = any(r.get("I", "").startswith("Sếp: ") for r in doc_tab(xlsx, "BINH-LUAN")[1:])
+        except Exception:
+            co_lenh = False
+        moc_bl = os.path.getmtime(mk_bl) if os.path.exists(mk_bl) else 0
+        if (co_lenh and now - moc_bl > 5 * 60) or now - moc_bl > 30 * 60:
+            if not a.thu:
+                open(mk_bl, "w").write(str(now))
+            chay_bl = True
     if a.thu:
-        print(json.dumps({"ban": {"tai": ban_tai, "app": ban_app, "lan_dung_ranh": lan_ranh}, "viec": viec, "se_goi": can}, ensure_ascii=False, indent=1))
+        print(json.dumps({"ban": {"tai": ban_tai, "app": ban_app, "lan_dung_ranh": lan_ranh}, "viec": viec, "se_goi": can, "bl": chay_bl}, ensure_ascii=False, indent=1))
         return
-    if not can:
+    if not can and not chay_bl:
         return
 
     may = TEN_MAY[a.may]
@@ -560,12 +573,21 @@ def main():
     if dg:
         log("gọi Claude ĐĂNG (Chrome): " + ", ".join(dg))
         tach_roi(a.may, "dang", (
-            nap_chrome + f"Canh việc (máy {may}) – làn ĐĂNG. Sếp vừa duyệt: {', '.join(dg)} (QC:<mã> = dòng tab QUANG-CAO, PAGE:<mã> = bài tab đầu, TIN:<mã> = bài tab đầu ĐÃ ĐĂNG nhưng CHƯA có Tin 24h → chỉ đăng bù Tin). "
+            nap_chrome + f"Canh việc (máy {may}) – làn ĐĂNG. Sếp vừa duyệt: {', '.join(dg)} (QC:<mã> = dòng tab QUANG-CAO, PAGE:<mã> = bài tab đầu, TIN:<mã> = bài tab đầu ĐÃ ĐĂNG (hoặc 'Đã lên lịch' đã tới giờ hẹn) nhưng CHƯA có Tin 24h → chỉ đăng bù Tin; nếu I='Đã lên lịch' thì trước tiên kiểm bài đã lên đủ các page chưa (Business Suite tab Đã đăng), lên rồi ghi K 'Đã đăng dd/mm HH:MM (n page)' + I='Đã đăng' rồi mới đăng Tin; chưa lên thì báo lỗi, không đăng lại). "
             f"BẮT BUỘC Tin 24h cho MỌI bài page/QC vừa đăng, KHÔNG được bỏ (sếp nhắc 25/11): đăng MỖI ẢNH của bài thành 1 tin (bài 3 ảnh = 3 tin), video = 1 tin, trên ĐỦ các page đã đăng; ảnh tin làm bản 9:16 1080x1920 riêng (tai-nguyen/scripts/anh/anh_page_don_gian.py --ti-le 9:16) để không bị cắt; xong ghi K 'TIN 24H: đã đăng dd/mm HH:MM (n page, m tin)' – thiếu dòng này máy sẽ gọi lại. "
             f"Làm NGAY theo tac-vu/dang-bai-chrome.md: chọn Chrome máy này bằng select_browser {CHROME[a.may]}; giờ đăng QC đọc cột P "
             f"('Đăng ngay' → đăng luôn; 'Hẹn: yyyy-mm-dd HH:MM (giờ VN)' → LÊN LỊCH trên Business Suite đúng giờ đó, I = 'Đã lên lịch'); bài page theo B/C (giờ PH). "
             f"Rồi Tin 24h, seeding, lên ads theo luật gom lô (mục 7). LM:<mã> = dòng QC-TU-DONG 'Chờ lên LM' → lên nhóm Lượt mua theo mục 'VIDEO CLAUDE RA ĐƠN → LÊN LƯỢT MUA' cuối file (200k/ngày, mẹo đổi mục tiêu). NHAP:<mã> = dòng QC-TU-DONG 'Chờ đăng nháp' → mở Ads Manager (act={{ID_TK_QUANG_CAO}}), bấm 'Xem lại và đăng', chỉ đăng các nháp nhóm/quảng cáo tên CLAUDE, rồi đọc lại ngân sách/trạng thái live bằng connector Meta Ads, ghi H = 'Đã làm – đã đăng nháp'. TUYỆT ĐỐI không dùng fb_api/Graph API/token. Ghi Sheet để app hiện; đóng tab Chrome, chuyển FB về tài khoản cá nhân. "
             f"Trả lời ngắn gọn bằng tiếng Việt."))
+
+    if chay_bl:
+        log("gọi Claude KIỂM DUYỆT BÌNH LUẬN (Chrome)")
+        tach_roi(a.may, "bl", (
+            nap_chrome + f"Canh việc (máy {may}) – làn KIỂM DUYỆT BÌNH LUẬN. Làm ĐÚNG tac-vu/kiem-duyet-bl-chrome.md: select_browser {CHROME[a.may]}, tab riêng, "
+            f"KHÔNG chuyển tài khoản FB sang page, chỉ thao tác Business Suite Hộp thư → Bình luận trên Facebook/Instagram. "
+            f"Lệnh Sếp trước (bl_chrome_ghi.py lenh), rồi quét page theo bl_chrome_ghi.py trang: chế giễu/cười cợt/đùa cợt/tố lừa đảo/chửi/spam → XOÁ; "
+            f"nghi ngờ/AI/edited/filter/totoo ba → ẨN; không chắc → Chờ Sếp; khiếu nại thật → không đụng. Ghi bằng bl_chrome_ghi.py ghi + moc. "
+            f"TUYỆT ĐỐI không dùng fb_api/Graph API/token. Đóng tab đã mở. Trả lời 1–3 dòng tiếng Việt."))
 
     qp = [k for k, t in nhan if t == "quet"]
     if qp:
@@ -581,9 +603,9 @@ def main():
     if pg or hoi:
         log("gọi Claude APP: " + ", ".join(pg + hoi))
         tach_roi(a.may, "app", (
-            f"Canh việc (máy {may}) – làn APP, làm NGAY theo tac-vu/nhan-vien-truc.md (bước 1 HOI-SEP và mục Yêu cầu sửa) cho đúng các việc sau, việc độc lập thì làm luôn trong lượt này: "
+            nap_chrome + f"Canh việc (máy {may}) – làn APP, làm NGAY theo tac-vu/nhan-vien-truc.md (bước 1 HOI-SEP và mục Yêu cầu sửa) cho đúng các việc sau, việc độc lập thì làm luôn trong lượt này: "
             + (f"(1) Bài fanpage Sếp yêu cầu sửa (tab Untitled, I đã giành = 'Đang sửa'): {', '.join(pg)} – đọc ghi chú cột J + lịch sử cột L + ảnh khoanh (ẢNH YÊU CẦU SỬA), "
-               f"ghi L '<giờ> – Media – đã tiếp nhận', sửa đúng yêu cầu (ảnh: Higgsfield/code theo luật ảnh; caption tiếng Anh), up Drive bản mới, cập nhật G/H, bản cũ vào Thùng rác Drive, I = 'Chờ duyệt', L '<giờ> – Media – sửa xong (vN) – chờ Sếp duyệt'. " if pg else "")
+               f"ghi L '<giờ> – Media – đã tiếp nhận', sửa đúng yêu cầu (ẢNH – quy trình sếp chốt 29/11, đọc skill merah-anh-bai-hoc + tai-nguyen/mau-thiet-ke/don-gian/README.md: dùng ChatGPT trên Chrome máy trực theo tai-nguyen/chatgpt-anh-mau.md, tab riêng, xong đóng tab; ảnh review/feedback/tin nhắn = ChatGPT vẽ nền mềm mại + tiêu đề có bóng, rồi code ghép ẢNH GỐC vào (tai-nguyen/scripts/anh/ghep_anh_len_nen_ai.py); ảnh người/cơ sở = đưa NGUYÊN ẢNH FULL vào ChatGPT, chỉ thêm chữ đẹp + logo MR (đính kèm logo thật) + icon Giáng sinh CHỈ tông xám–trắng–đỏ (KHÔNG vàng), giữ nguyên mặt/da/nền, soi lại logo + chính tả; che mặt bằng sticker TRƯỚC khi đưa ChatGPT; code thuần chỉ khi ChatGPT lỗi/hết lượt và phải ghi lý do vào L; KÍCH THƯỚC THEO SỐ ẢNH (sếp nhắc 29/11, để FB không che mất chữ/logo): bài 3 ảnh = ảnh 1 DỌC 1080x2160 (1:2) + ảnh 2–3 VUÔNG 1080x1080; bài 1 ảnh/4 ảnh xem README don-gian mục KÍCH THƯỚC – dặn ChatGPT đúng tỉ lệ, soi lại chữ/logo/mặt nằm trọn trong khung; caption tiếng Anh), up Drive bản mới, cập nhật G/H, bản cũ vào Thùng rác Drive, I = 'Chờ duyệt', L '<giờ> – Media – sửa xong (vN) – chờ Sếp duyệt'. " if pg else "")
             + (f"(2) Câu trả lời HOI-SEP chưa xử lý (cột F đã giành 'Đang xử lý (máy …)'): {', '.join(hoi)} – làm theo câu trả lời của Sếp, xong ghi F = 'Đã xử lý <giờ> – <đã làm gì>'. " if hoi else "")
             + "Không đăng bài/quảng cáo khi Sếp chưa duyệt. " + chung))
 
